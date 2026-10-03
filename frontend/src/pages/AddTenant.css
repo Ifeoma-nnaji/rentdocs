@@ -1,0 +1,272 @@
+/* =========================
+   ADD TENANT PAGE
+========================= */
+
+.add-tenant-page {
+  position: relative;
+  max-width: 950px;
+}
+
+.add-tenant-header {
+  margin-bottom: 22px;
+}
+
+.back-button {
+  border: none;
+  background: transparent;
+  color: var(--purple);
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-tenant-header h1 {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 24px;
+}
+
+.add-tenant-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* =========================
+   FORM CARD
+========================= */
+
+.tenant-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.form-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.form-number {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--purple-light);
+  color: var(--purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.form-card-header h2 {
+  margin: 1px 0 4px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.form-card-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* =========================
+   FORM GRID
+========================= */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #5f5969;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ddd9e6;
+  border-radius: 8px;
+  padding: 11px 12px;
+  outline: none;
+  color: var(--text);
+  background: white;
+  font-size: 11px;
+  font-weight: 400;
+  font-family: inherit;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--purple-light);
+}
+
+.form-grid textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* =========================
+   RENT FREQUENCY
+========================= */
+
+.frequency-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #5f5969;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.frequency-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.frequency-option {
+  border: 1px solid #ddd9e6;
+  border-radius: 8px;
+  padding: 11px 12px;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  cursor: pointer;
+  color: #686273 !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  transition: 0.2s ease;
+}
+
+.frequency-option.active {
+  border-color: var(--purple);
+  background: var(--purple-light);
+  color: var(--purple) !important;
+}
+
+.frequency-option input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--purple);
+}
+
+/* =========================
+   ACTIONS
+========================= */
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 5px 0 25px;
+}
+
+.form-actions .primary-button {
+  padding: 11px 20px;
+}
+
+.cancel-button {
+  border: 1px solid var(--border);
+  background: white;
+  color: #686273;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =========================
+   ERRORS
+========================= */
+
+.page-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #f5cbd2;
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  font-size: 10px;
+}
+
+.loading-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 60px 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+  .add-tenant-header h1 {
+    font-size: 21px;
+  }
+
+  .form-card {
+    padding: 17px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .frequency-options {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .frequency-options {
+    grid-template-columns: 1fr;
+  }
+}

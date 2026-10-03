@@ -1,0 +1,193 @@
+.register-page {
+  min-height: 100vh;
+  background: #f7f5fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border: 1px solid #e8e3ef;
+  border-radius: 18px;
+  padding: 38px;
+  box-shadow: 0 20px 60px rgba(45, 30, 70, 0.08);
+}
+
+.register-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.register-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: #6d4aff;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.register-brand h1 {
+  margin: 0;
+  color: #25202d;
+  font-size: 20px;
+}
+
+.register-brand p {
+  margin: 2px 0 0;
+  color: #8b8495;
+  font-size: 10px;
+}
+
+.register-heading {
+  margin-bottom: 24px;
+}
+
+.register-heading h2 {
+  margin: 0 0 7px;
+  color: #25202d;
+  font-size: 27px;
+}
+
+.register-heading p {
+  margin: 0;
+  color: #777180;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.register-error {
+  background: #fff1f2;
+  border: 1px solid #f4c9ce;
+  color: #b42332;
+  border-radius: 9px;
+  padding: 11px 13px;
+  margin-bottom: 18px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.register-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.register-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.register-field label {
+  color: #514b5b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.register-field input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ddd8e7;
+  border-radius: 9px;
+  padding: 12px 13px;
+  background: #ffffff;
+  color: #28232f;
+  font-size: 12px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.register-field input::placeholder {
+  color: #aaa4b0;
+}
+
+.register-field input:focus {
+  border-color: #6d4aff;
+  box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.1);
+}
+
+.register-button {
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  padding: 13px;
+  margin-top: 3px;
+  background: #6d4aff;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.register-button:hover {
+  background: #5c3ce0;
+}
+
+.register-button:active {
+  transform: translateY(1px);
+}
+
+.register-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.register-footer {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 25px;
+  color: #85808d;
+  font-size: 11px;
+}
+
+.register-footer a {
+  color: #6d4aff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .register-page {
+    padding: 20px 14px;
+  }
+
+  .register-card {
+    padding: 28px 22px;
+    border-radius: 15px;
+  }
+
+  .register-row {
+    grid-template-columns: 1fr;
+  }
+
+  .register-heading h2 {
+    font-size: 24px;
+  }
+}
