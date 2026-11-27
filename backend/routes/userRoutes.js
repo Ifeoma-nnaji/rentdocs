@@ -1,3 +1,4 @@
+
 "use strict";
 
 const express = require("express");
@@ -5,37 +6,45 @@ const router = express.Router();
 
 const userController = require("../controllers/userController");
 const authMiddleware = require("../errors/authMiddleware");
+const authorize = require("../middleware/authorize");
+
 const {
   updateUserValidator,
   idValidator,
 } = require("../validators/userValidator");
+
 const validate = require("../middleware/validate");
 
-router.get("/me", authMiddleware, userController.getMe);
+// Every user route requires authentication.
+router.use(authMiddleware);
 
+// Users can view their own profile.
+router.get("/me", userController.getMe);
+
+// Only admins can view another user's profile.
 router.get(
   "/:id",
-  authMiddleware,
+  authorize("admin"),
   idValidator,
   validate,
-  userController.getUser,
+  userController.getUser
 );
 
+// Users can update only their own profiles.
 router.put(
   "/:id",
-  authMiddleware,
   idValidator,
   updateUserValidator,
   validate,
-  userController.updateUser,
+  userController.updateUser
 );
 
+// Users can delete only their own accounts.
 router.delete(
   "/:id",
-  authMiddleware,
   idValidator,
   validate,
-  userController.deleteUser,
+  userController.deleteUser
 );
 
 module.exports = router;

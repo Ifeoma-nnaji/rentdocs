@@ -2,7 +2,45 @@
 
 const { body, param } = require("express-validator");
 
+const allowedTenantFields = [
+  "propertyId",
+  "firstName",
+  "lastName",
+  "email",
+  "phone",
+  "address",
+  "emergencyContactName",
+  "emergencyContactPhone",
+];
+
+const tenantFieldsValidator = body().custom((value) => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Invalid tenant data");
+  }
+
+  const submittedFields = Object.keys(value);
+
+  const invalidFields = submittedFields.filter(
+    (field) => !allowedTenantFields.includes(field)
+  );
+
+  if (invalidFields.length > 0) {
+    throw new Error(
+      `Unsupported tenant fields: ${invalidFields.join(", ")}`
+    );
+  }
+
+  return true;
+});
+
 const createTenantValidator = [
+  tenantFieldsValidator,
+
+  body("propertyId")
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage("Invalid property ID"),
+
   body("firstName")
     .trim()
     .notEmpty()
@@ -44,7 +82,7 @@ const createTenantValidator = [
     .optional()
     .trim()
     .isLength({ max: 30 })
-    .withMessage("Emergency contact phone is too long"),
+    .withMessage("Emergency contact phone number is too long"),
 ];
 
 const idValidator = [

@@ -1,37 +1,46 @@
+
 "use strict";
 
 const express = require("express");
 const router = express.Router();
 
-const propertyController = require("../controllers/propertyController");
-const authMiddleware = require("../errors/authMiddleware");
+const {
+  createProperty,
+  getProperties,
+  getProperty,
+} = require("../controllers/propertyController");
+
+const protect = require("../errors/authMiddleware");
+const authorize = require("../middleware/authorize");
+
 const {
   createPropertyValidator,
-  idValidator,
 } = require("../validators/propertyValidator");
-const validate = require("../middleware/validate");
 
-router.use(authMiddleware);
+const validate = require("../validators/validationMiddleware");
+
+// Protected routes
+router.get(
+  "/",
+  protect,
+  authorize("agent", "landlord", "staff"),
+  getProperties
+);
+
+router.get(
+  "/:id",
+  protect,
+  authorize("agent", "landlord", "developer", "admin"),
+  getProperty
+);
 
 router.post(
   "/",
+  protect,
+  authorize("agent", "landlord", "developer", "admin"),
   createPropertyValidator,
   validate,
-  propertyController.createProperty,
+  createProperty
 );
-
-router.get("/", propertyController.getProperties);
-
-router.get("/:id", idValidator, validate, propertyController.getProperty);
-
-router.put(
-  "/:id",
-  idValidator,
-  createPropertyValidator,
-  validate,
-  propertyController.updateProperty,
-);
-
-router.delete("/:id", idValidator, validate, propertyController.deleteProperty);
 
 module.exports = router;

@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { Link, useNavigate } from "react-router-dom";
-import "./Properties.css";
 
-const API_URL = "http://localhost:4000/api";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../services/api";
+import "./Properties.css";
 
 const initialForm = {
   title: "",
@@ -52,11 +51,7 @@ function Properties() {
         return;
       }
 
-      const response = await axios.get(`${API_URL}/properties`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await api.get("/properties");
 
       const propertyData = response.data?.data || [];
 
@@ -135,16 +130,7 @@ function Properties() {
         description: form.description.trim() || undefined,
       };
 
-      const response = await axios.post(
-        `${API_URL}/properties`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await api.post("/properties", payload);
 
       const newProperty = response.data?.data;
 
@@ -213,14 +199,7 @@ function Properties() {
         return;
       }
 
-      await axios.delete(
-        `${API_URL}/properties/${propertyId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      await api.delete(`/properties/${propertyId}`);
 
       setProperties((previous) =>
         previous.filter(

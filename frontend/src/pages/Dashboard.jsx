@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -10,7 +11,6 @@ function Dashboard() {
 
   const [properties, setProperties] = useState([]);
   const [tenants, setTenants] = useState([]);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -42,11 +42,6 @@ function Dashboard() {
     setError("");
 
     try {
-      /*
-       * Load properties separately.
-       * A tenants error should NOT prevent properties
-       * from appearing on the dashboard.
-       */
       try {
         const propertiesResponse = await axios.get(
           `${API_URL}/properties`,
@@ -59,27 +54,20 @@ function Dashboard() {
           Array.isArray(propertyData) ? propertyData : []
         );
       } catch (propertyError) {
-        console.error(
-          "Error loading properties:",
-          propertyError
-        );
+        console.error("Error loading properties:", propertyError);
 
         if (propertyError.response?.status === 401) {
-          setError(
-            "Your session has expired. Please log in again."
-          );
+          setError("Your session has expired. Please log in again.");
         } else {
           setError(
             propertyError.response?.data?.message ||
               "Unable to load properties."
           );
         }
+
+        setProperties([]);
       }
 
-      /*
-       * Load tenants separately.
-       * If this fails, the properties section still works.
-       */
       try {
         const tenantsResponse = await axios.get(
           `${API_URL}/tenants`,
@@ -92,15 +80,7 @@ function Dashboard() {
           Array.isArray(tenantData) ? tenantData : []
         );
       } catch (tenantError) {
-        console.error(
-          "Error loading tenants:",
-          tenantError
-        );
-
-        /*
-         * We don't replace the whole dashboard with an error
-         * just because tenants failed to load.
-         */
+        console.error("Error loading tenants:", tenantError);
         setTenants([]);
       }
     } finally {
@@ -114,7 +94,6 @@ function Dashboard() {
 
   const propertyCount = properties.length;
   const tenantCount = tenants.length;
-
   const recentProperties = properties.slice(0, 5);
 
   return (
@@ -123,10 +102,8 @@ function Dashboard() {
       <div className="dashboard-header">
         <div>
           <h1>Dashboard</h1>
-
           <p>
-            Welcome back. Here is an overview of your
-            property portfolio.
+            Welcome back. Here is an overview of your property portfolio.
           </p>
         </div>
 
@@ -153,11 +130,9 @@ function Dashboard() {
             <span className="dashboard-stat-label">
               Total Properties
             </span>
-
             <strong className="dashboard-stat-value">
               {loading ? "..." : propertyCount}
             </strong>
-
             <span className="dashboard-stat-description">
               Properties in your portfolio
             </span>
@@ -169,11 +144,9 @@ function Dashboard() {
             <span className="dashboard-stat-label">
               Total Tenants
             </span>
-
             <strong className="dashboard-stat-value">
               {loading ? "..." : tenantCount}
             </strong>
-
             <span className="dashboard-stat-description">
               Tenants in your account
             </span>
@@ -185,11 +158,9 @@ function Dashboard() {
             <span className="dashboard-stat-label">
               Rent Collected
             </span>
-
             <strong className="dashboard-stat-value">
               £0.00
             </strong>
-
             <span className="dashboard-stat-description">
               This month
             </span>
@@ -201,11 +172,9 @@ function Dashboard() {
             <span className="dashboard-stat-label">
               Outstanding Rent
             </span>
-
             <strong className="dashboard-stat-value">
               £0.00
             </strong>
-
             <span className="dashboard-stat-description">
               Currently outstanding
             </span>
@@ -214,50 +183,33 @@ function Dashboard() {
       </div>
 
       {/* MAIN CONTENT */}
-      <div className="dashboard-content-grid">
-        {/* PROPERTIES */}
-        <section className="dashboard-card">
-          <div className="dashboard-card-header">
-            <div>
-              <h2>Your Properties</h2>
-
-              <p>
-                Properties currently registered in
-                RentDocs.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="dashboard-link-button"
-              onClick={() => navigate("/properties")}
-            >
-              View all
-            </button>
-          </div>
-
-          {loading ? (
-            <div className="dashboard-empty-state">
-              Loading properties...
-            </div>
-          ) : recentProperties.length === 0 ? (
-            <div className="dashboard-empty-state">
-              <h3>No properties yet</h3>
-
-              <p>
-                Add your first property to start
-                managing your portfolio.
-              </p>
+      <div
+        className={`dashboard-content-grid ${
+          recentProperties.length === 0 && !loading
+            ? "has-no-properties"
+            : ""
+        }`}
+      >
+        {/* SHOW PROPERTIES ONLY WHEN RECORDS EXIST */}
+        {recentProperties.length > 0 && (
+          <section className="dashboard-card">
+            <div className="dashboard-card-header">
+              <div>
+                <h2>Your Properties</h2>
+                <p>
+                  Properties currently registered in RentDocs.
+                </p>
+              </div>
 
               <button
                 type="button"
-                className="dashboard-primary-button"
+                className="dashboard-link-button"
                 onClick={() => navigate("/properties")}
               >
-                Add Property
+                View all
               </button>
             </div>
-          ) : (
+
             <div className="dashboard-property-list">
               {recentProperties.map((property) => (
                 <div
@@ -270,18 +222,15 @@ function Dashboard() {
 
                   <div className="dashboard-property-info">
                     <h3>
-                      {property.title ||
-                        "Untitled Property"}
+                      {property.title || "Untitled Property"}
                     </h3>
 
                     <p>
-                      {property.address ||
-                        "No address provided"}
+                      {property.address || "No address provided"}
                     </p>
 
                     <span>
-                      {property.city ||
-                        "City not provided"}
+                      {property.city || "City not provided"}
                     </span>
                   </div>
 
@@ -289,9 +238,7 @@ function Dashboard() {
                     type="button"
                     className="dashboard-view-button"
                     onClick={() =>
-                      navigate(
-                        `/properties/${property.id}`
-                      )
+                      navigate(`/properties/${property.id}`)
                     }
                   >
                     View
@@ -299,15 +246,14 @@ function Dashboard() {
                 </div>
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* QUICK ACTIONS */}
         <section className="dashboard-card">
           <div className="dashboard-card-header">
             <div>
               <h2>Quick Actions</h2>
-
               <p>
                 Manage your property portfolio.
               </p>
@@ -320,13 +266,9 @@ function Dashboard() {
               onClick={() => navigate("/properties")}
             >
               <span>🏠</span>
-
               <div>
                 <strong>Properties</strong>
-
-                <small>
-                  Manage your properties
-                </small>
+                <small>Manage your properties</small>
               </div>
             </button>
 
@@ -335,13 +277,9 @@ function Dashboard() {
               onClick={() => navigate("/tenants")}
             >
               <span>👤</span>
-
               <div>
                 <strong>Tenants</strong>
-
-                <small>
-                  Manage your tenants
-                </small>
+                <small>Manage your tenants</small>
               </div>
             </button>
 
@@ -350,13 +288,9 @@ function Dashboard() {
               onClick={() => navigate("/tenancies")}
             >
               <span>📄</span>
-
               <div>
                 <strong>Tenancies</strong>
-
-                <small>
-                  Manage active tenancies
-                </small>
+                <small>Manage active tenancies</small>
               </div>
             </button>
 
@@ -365,13 +299,9 @@ function Dashboard() {
               onClick={() => navigate("/payments")}
             >
               <span>💳</span>
-
               <div>
                 <strong>Payments</strong>
-
-                <small>
-                  Track rent payments
-                </small>
+                <small>Track rent payments</small>
               </div>
             </button>
           </div>

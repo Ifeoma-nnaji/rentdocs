@@ -1,10 +1,23 @@
+
+import { useEffect, useRef, useState } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
   NavLink,
+  useLocation,
+  useNavigate,
 } from "react-router-dom";
+
+import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
+
+import Welcome from "./pages/Welcome";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 import Dashboard from "./pages/Dashboard";
 import Properties from "./pages/Properties";
@@ -17,191 +30,323 @@ import RentExpiry from "./pages/RentExpiry";
 import Expenses from "./pages/Expenses";
 import Maintenance from "./pages/Maintenance";
 import Documents from "./pages/Documents";
+import AgreementAnalyzer from "./pages/AgreementAnalyzer";
 import Notices from "./pages/Notices";
 import Reports from "./pages/Reports";
 import Notifications from "./pages/Notifications";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
 
+import AdMobBanner from "./AdMobBanner";
 import "./App.css";
 
-function Layout({ children }) {
+const AD_ROUTES = [
+  "/dashboard",
+  "/properties",
+  "/tenants",
+  "/tenancies",
+  "/rent-expiry",
+  "/maintenance",
+  "/expenses",
+  "/reports",
+];
+
+function getAuthToken() {
   return (
-    <div className="app-shell">
-      {/* SIDEBAR */}
-      <aside className="sidebar">
-        <div className="sidebar-logo">
-          <div className="logo-mark">R</div>
+    localStorage.getItem("rentdocs_token") ||
+    localStorage.getItem("token")
+  );
+}
 
-          <div className="logo-text">
-            <strong>RentDocs</strong>
-            <span>Property Management</span>
-          </div>
+function ProtectedRoute({ children }) {
+  if (!getAuthToken()) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+function PublicOnlyRoute({ children }) {
+  if (getAuthToken()) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
+
+function SidebarLink({ to, icon, children, end = false, onNavigate }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      onClick={onNavigate}
+      className={({ isActive }) =>
+        `sidebar-link ${isActive ? "active" : ""}`
+      }
+    >
+      <span className="sidebar-icon">{icon}</span>
+      <span>{children}</span>
+    </NavLink>
+  );
+}
+
+function SidebarSection({ title, children }) {
+  return (
+    <div className="sidebar-section">
+      <div className="sidebar-section-label">{title}</div>
+      {children}
+    </div>
+  );
+}
+
+function SidebarContent({ onNavigate, mobile = false }) {
+  return (
+    <>
+      <div className="sidebar-logo">
+        <div className="logo-mark">R</div>
+
+        <div className="logo-text">
+          <strong>RentDocs</strong>
+          <span>Property Management</span>
         </div>
 
-        <nav className="sidebar-nav">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
+        {mobile && (
+          <button
+            type="button"
+            className="mobile-drawer-close"
+            onClick={onNavigate}
+            aria-label="Close navigation menu"
           >
-            <span className="sidebar-icon">⌂</span>
-            <span>Dashboard</span>
-          </NavLink>
+            ×
+          </button>
+        )}
+      </div>
 
-          <NavLink
-            to="/properties"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">▣</span>
-            <span>Properties</span>
-          </NavLink>
+      <nav className="sidebar-nav">
+        <SidebarSection title="WORKSPACE">
+          <SidebarLink to="/dashboard" icon="⌂" end onNavigate={onNavigate}>
+            Dashboard
+          </SidebarLink>
+        </SidebarSection>
 
-          <NavLink
-            to="/tenants"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">♙</span>
-            <span>Tenants</span>
-          </NavLink>
+        <SidebarSection title="PROPERTY MANAGEMENT">
+          <SidebarLink to="/properties" icon="▣" onNavigate={onNavigate}>
+            Properties
+          </SidebarLink>
+          <SidebarLink to="/tenants" icon="♙" onNavigate={onNavigate}>
+            Tenants
+          </SidebarLink>
+          <SidebarLink to="/tenancies" icon="▤" onNavigate={onNavigate}>
+            Tenancies
+          </SidebarLink>
+          <SidebarLink to="/maintenance" icon="⚒" onNavigate={onNavigate}>
+            Maintenance
+          </SidebarLink>
+        </SidebarSection>
 
-          <NavLink
-            to="/tenancies"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">▤</span>
-            <span>Tenancies</span>
-          </NavLink>
+        <SidebarSection title="FINANCE">
+          <SidebarLink to="/payments" icon="₤" onNavigate={onNavigate}>
+            Payments
+          </SidebarLink>
+          <SidebarLink to="/rent-expiry" icon="◷" onNavigate={onNavigate}>
+            Rent Expiry
+          </SidebarLink>
+          <SidebarLink to="/expenses" icon="◉" onNavigate={onNavigate}>
+            Expenses
+          </SidebarLink>
+          <SidebarLink to="/reports" icon="▥" onNavigate={onNavigate}>
+            Reports
+          </SidebarLink>
+        </SidebarSection>
 
-          <NavLink
-            to="/payments"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">₤</span>
-            <span>Payments</span>
-          </NavLink>
+        <SidebarSection title="DOCUMENTS & TOOLS">
+          <SidebarLink to="/documents" icon="▧" onNavigate={onNavigate}>
+            Documents
+          </SidebarLink>
+          <SidebarLink to="/agreement-analyzer" icon="✦" onNavigate={onNavigate}>
+            Agreement Analyzer
+          </SidebarLink>
+          <SidebarLink to="/notices" icon="⚑" onNavigate={onNavigate}>
+            Notices
+          </SidebarLink>
+        </SidebarSection>
 
-          <NavLink
-            to="/rent-expiry"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">◷</span>
-            <span>Rent Expiry</span>
-          </NavLink>
+        <SidebarSection title="ACCOUNT">
+          <SidebarLink to="/notifications" icon="♢" onNavigate={onNavigate}>
+            Notifications
+          </SidebarLink>
+          <SidebarLink to="/settings" icon="⚙" onNavigate={onNavigate}>
+            Settings
+          </SidebarLink>
+          <SidebarLink to="/profile" icon="●" onNavigate={onNavigate}>
+            Profile
+          </SidebarLink>
+        </SidebarSection>
+      </nav>
 
-          <NavLink
-            to="/maintenance"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">⚒</span>
-            <span>Maintenance</span>
-          </NavLink>
-
-          <NavLink
-            to="/documents"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">▧</span>
-            <span>Documents</span>
-          </NavLink>
-
-          <NavLink
-            to="/notices"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">⚑</span>
-            <span>Notices</span>
-          </NavLink>
-
-          <NavLink
-            to="/expenses"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">◉</span>
-            <span>Expenses</span>
-          </NavLink>
-
-          <NavLink
-            to="/reports"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">▥</span>
-            <span>Reports</span>
-          </NavLink>
-
-          <NavLink
-            to="/notifications"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">♢</span>
-            <span>Notifications</span>
-          </NavLink>
-
-          <div className="sidebar-divider"></div>
-
-          <NavLink
-            to="/settings"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">⚙</span>
-            <span>Settings</span>
-          </NavLink>
-
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              `sidebar-link ${isActive ? "active" : ""}`
-            }
-          >
-            <span className="sidebar-icon">●</span>
-            <span>Profile</span>
-          </NavLink>
-        </nav>
-
-        <div className="sidebar-footer">
-          <div className="sidebar-user">
-            <div className="sidebar-user-avatar">U</div>
-
-            <div className="sidebar-user-info">
-              <strong>User</strong>
-              <span>Property Manager</span>
-            </div>
+      <div className="sidebar-footer">
+        <NavLink
+          to="/profile"
+          className="sidebar-user"
+          onClick={onNavigate}
+        >
+          <div className="sidebar-user-avatar">U</div>
+          <div className="sidebar-user-info">
+            <strong>User</strong>
+            <span>Property Manager</span>
           </div>
-        </div>
+        </NavLink>
+      </div>
+    </>
+  );
+}
+
+function Layout({ children }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const currentPath = useRef(pathname);
+  const menuOpenRef = useRef(false);
+
+  currentPath.current = pathname;
+  menuOpenRef.current = isMenuOpen;
+
+  const isNativeApp = Capacitor.isNativePlatform();
+  const hasBannerSpace = AD_ROUTES.includes(pathname);
+
+  const isDetailPage =
+    /^\/(properties|tenants)\/[^/]+$/.test(pathname);
+
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+  };
+
+  const openMenu = () => {
+    setIsMenuOpen(true);
+  };
+
+  useEffect(() => {
+    closeMenu();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isNativeApp) return;
+
+    let listenerHandle;
+    let cancelled = false;
+
+    async function registerBackButton() {
+      try {
+        const handle = await CapacitorApp.addListener(
+          "backButton",
+          () => {
+            if (menuOpenRef.current) {
+              setIsMenuOpen(false);
+              return;
+            }
+
+            const current = currentPath.current;
+
+            if (current === "/dashboard") {
+              CapacitorApp.exitApp();
+              return;
+            }
+
+            if (window.history.state?.idx > 0) {
+              navigate(-1);
+            } else {
+              navigate("/dashboard", { replace: true });
+            }
+          }
+        );
+
+        if (cancelled) {
+          handle.remove();
+        } else {
+          listenerHandle = handle;
+        }
+      } catch (error) {
+        console.error("Android back button error:", error);
+      }
+    }
+
+    registerBackButton();
+
+    return () => {
+      cancelled = true;
+      listenerHandle?.remove();
+    };
+  }, [navigate, isNativeApp]);
+
+  const handleBack = () => {
+    const fallbackPath = pathname.startsWith("/properties/")
+      ? "/properties"
+      : "/tenants";
+
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate(fallbackPath);
+    }
+  };
+
+  return (
+    <div className={`app-shell ${isNativeApp ? "native-mobile" : ""}`}>
+      <AdMobBanner />
+
+      {/* DESKTOP SIDEBAR */}
+      <aside className="sidebar desktop-sidebar">
+        <SidebarContent />
       </aside>
 
-      {/* MAIN AREA */}
+      {/* MOBILE SIDEBAR OVERLAY */}
+      {isMenuOpen && (
+        <button
+          type="button"
+          className="mobile-drawer-overlay"
+          onClick={closeMenu}
+          aria-label="Close navigation menu"
+        />
+      )}
+
+      {/* MOBILE SLIDE-OUT SIDEBAR */}
+      <aside
+        className={`sidebar mobile-drawer ${
+          isMenuOpen ? "mobile-drawer-open" : ""
+        }`}
+        aria-hidden={!isMenuOpen}
+      >
+        <SidebarContent onNavigate={closeMenu} mobile />
+      </aside>
+
+      {/* MAIN CONTENT */}
       <div className="main-area">
-        {/* TOP BAR */}
         <header className="topbar">
+          <button
+            type="button"
+            className="mobile-menu-button"
+            onClick={openMenu}
+            aria-label="Open navigation menu"
+            aria-expanded={isMenuOpen}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
+          {isDetailPage && (
+            <button
+              type="button"
+              className="mobile-back-button"
+              onClick={handleBack}
+              aria-label="Go back"
+            >
+              ←
+            </button>
+          )}
+
           <div className="mobile-logo">
             <div className="logo-mark">R</div>
             <strong>RentDocs</strong>
@@ -218,7 +363,6 @@ function Layout({ children }) {
 
             <NavLink to="/profile" className="topbar-profile">
               <div className="topbar-avatar">U</div>
-
               <div>
                 <strong>User</strong>
                 <span>Property Manager</span>
@@ -227,72 +371,166 @@ function Layout({ children }) {
           </div>
         </header>
 
-        {/* PAGE CONTENT */}
-        <main className="page-content">{children}</main>
+        <main
+          className="page-content"
+          style={
+            hasBannerSpace
+              ? { paddingBottom: "160px" }
+              : { paddingBottom: "100px" }
+          }
+        >
+          {children}
+        </main>
+
+        {/* MOBILE BOTTOM NAVIGATION */}
+        <nav
+          className={`mobile-bottom-nav ${
+            hasBannerSpace ? "has-ad-space" : ""
+          }`}
+        >
+          <NavLink
+            to="/dashboard"
+            end
+            className={({ isActive }) =>
+              `mobile-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <span className="mobile-nav-icon">⌂</span>
+            <span>Home</span>
+          </NavLink>
+
+          <NavLink
+            to="/properties"
+            className={({ isActive }) =>
+              `mobile-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <span className="mobile-nav-icon">▣</span>
+            <span>Properties</span>
+          </NavLink>
+
+          <NavLink
+            to="/tenants"
+            className={({ isActive }) =>
+              `mobile-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <span className="mobile-nav-icon">♙</span>
+            <span>Tenants</span>
+          </NavLink>
+
+          <NavLink
+            to="/payments"
+            className={({ isActive }) =>
+              `mobile-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <span className="mobile-nav-icon">₤</span>
+            <span>Payments</span>
+          </NavLink>
+
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              `mobile-nav-link ${isActive ? "active" : ""}`
+            }
+          >
+            <span className="mobile-nav-icon">⚙</span>
+            <span>Settings</span>
+          </NavLink>
+        </nav>
       </div>
     </div>
+  );
+}
+
+function DashboardRoutes() {
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+        <Route path="/properties" element={<Properties />} />
+        <Route path="/properties/:id" element={<PropertyDetails />} />
+
+        <Route path="/tenants" element={<Tenants />} />
+        <Route path="/tenants/:id" element={<TenantDetails />} />
+
+        <Route path="/tenancies" element={<Tenancies />} />
+        <Route path="/payments" element={<Payments />} />
+        <Route path="/rent-expiry" element={<RentExpiry />} />
+        <Route path="/expenses" element={<Expenses />} />
+        <Route path="/maintenance" element={<Maintenance />} />
+
+        <Route path="/documents" element={<Documents />} />
+        <Route
+          path="/agreement-analyzer"
+          element={<AgreementAnalyzer />}
+        />
+
+        <Route path="/notices" element={<Notices />} />
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/profile" element={<Profile />} />
+
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </Layout>
   );
 }
 
 function App() {
   return (
     <BrowserRouter>
-      <Layout>
-        <Routes>
-          {/* DASHBOARD */}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <PublicOnlyRoute>
+              <Welcome />
+            </PublicOnlyRoute>
+          }
+        />
 
-          <Route path="/login" element={<Login />} />
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <Login />
+            </PublicOnlyRoute>
+          }
+        />
 
-          <Route path="/register" element={<Register />} />
+        <Route
+          path="/register"
+          element={
+            <PublicOnlyRoute>
+              <Register />
+            </PublicOnlyRoute>
+          }
+        />
 
-         <Route path="/" element={<Dashboard />} />
-          <Route path="/" element={<Dashboard />} />
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
 
-          {/* PROPERTIES */}
-          <Route path="/properties" element={<Properties />} />
-          <Route path="/properties/:id" element={<PropertyDetails />} />
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
 
-          {/* TENANTS */}
-          <Route path="/tenants" element={<Tenants />} />
-          <Route path="/tenants/:id" element={<TenantDetails />} />
-
-          {/* TENANCIES */}
-          <Route path="/tenancies" element={<Tenancies />} />
-
-          {/* PAYMENTS */}
-          <Route path="/payments" element={<Payments />} />
-
-          {/* RENT EXPIRY */}
-          <Route path="/rent-expiry" element={<RentExpiry />} />
-
-          {/* EXPENSES */}
-          <Route path="/expenses" element={<Expenses />} />
-
-          {/* MAINTENANCE */}
-          <Route path="/maintenance" element={<Maintenance />} />
-
-          {/* DOCUMENTS */}
-          <Route path="/documents" element={<Documents />} />
-
-          {/* NOTICES */}
-          <Route path="/notices" element={<Notices />} />
-
-          {/* REPORTS */}
-          <Route path="/reports" element={<Reports />} />
-
-          {/* NOTIFICATIONS */}
-          <Route path="/notifications" element={<Notifications />} />
-
-          {/* SETTINGS */}
-          <Route path="/settings" element={<Settings />} />
-
-          {/* PROFILE */}
-          <Route path="/profile" element={<Profile />} />
-
-          {/* FALLBACK */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Layout>
+        <Route
+          path="/*"
+          element={
+            <ProtectedRoute>
+              <DashboardRoutes />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   );
 }

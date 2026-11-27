@@ -505,3 +505,51 @@
     padding: 12px;
   }
 }
+
+
+/* Dashboard layout when no properties exist */
+.dashboard-content-grid.has-no-properties {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-content-grid.has-no-properties .dashboard-card {
+  min-height: 0;
+}
+
+/* =========================================
+   RENTDOCS DASHBOARD MOBILE SPACING
+========================================= */
+
+.dashboard-content-grid {
+  align-items: start;
+}
+
+.dashboard-content-grid.has-no-properties {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-content-grid.has-no-properties .dashboard-card {
+  min-height: 0;
+}
+
+@media screen and (max-width: 700px) {
+  .dashboard-page {
+    padding-bottom: 30px;
+  }
+
+  .dashboard-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .dashboard-card {
+    width: 100%;
+    min-height: 0;
+  }
+
+  .dashboard-quick-actions {
+    padding-bottom: 20px;
+  }
+}

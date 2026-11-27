@@ -5,7 +5,7 @@ const tenantService = require("../services/tenantService");
 const createTenant = async (req, res, next) => {
   try {
     const tenant = await tenantService.createTenant(
-      req.user.id,
+      req.user,
       req.body
     );
 
@@ -21,7 +21,7 @@ const createTenant = async (req, res, next) => {
 
 const getTenants = async (req, res, next) => {
   try {
-    const tenants = await tenantService.getTenants(req.user.id);
+    const tenants = await tenantService.getTenants(req.user);
 
     res.status(200).json({
       success: true,
@@ -35,7 +35,7 @@ const getTenants = async (req, res, next) => {
 const getTenant = async (req, res, next) => {
   try {
     const tenant = await tenantService.getTenant(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -51,7 +51,7 @@ const getTenant = async (req, res, next) => {
 const updateTenant = async (req, res, next) => {
   try {
     const tenant = await tenantService.updateTenant(
-      req.user.id,
+      req.user,
       req.params.id,
       req.body
     );
@@ -68,7 +68,7 @@ const updateTenant = async (req, res, next) => {
 
 const deleteTenant = async (req, res, next) => {
   try {
-    await tenantService.deleteTenant(req.user.id, req.params.id);
+    await tenantService.deleteTenant(req.user, req.params.id);
 
     res.status(200).json({
       success: true,

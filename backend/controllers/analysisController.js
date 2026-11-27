@@ -1,3 +1,4 @@
+
 "use strict";
 
 const analysisService = require("../services/analysisService");
@@ -5,7 +6,7 @@ const analysisService = require("../services/analysisService");
 const createAnalysis = async (req, res, next) => {
   try {
     const analysis = await analysisService.createAnalysis(
-      req.user.id,
+      req.user,
       req.body
     );
 
@@ -21,7 +22,7 @@ const createAnalysis = async (req, res, next) => {
 
 const getAnalyses = async (req, res, next) => {
   try {
-    const analyses = await analysisService.getAnalyses(req.user.id);
+    const analyses = await analysisService.getAnalyses(req.user);
 
     res.status(200).json({
       success: true,
@@ -35,7 +36,7 @@ const getAnalyses = async (req, res, next) => {
 const getAnalysis = async (req, res, next) => {
   try {
     const analysis = await analysisService.getAnalysis(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -51,7 +52,7 @@ const getAnalysis = async (req, res, next) => {
 const deleteAnalysis = async (req, res, next) => {
   try {
     await analysisService.deleteAnalysis(
-      req.user.id,
+      req.user,
       req.params.id
     );
 

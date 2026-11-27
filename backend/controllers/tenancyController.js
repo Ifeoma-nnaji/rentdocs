@@ -1,3 +1,5 @@
+
+
 "use strict";
 
 const tenancyService = require("../services/tenancyService");
@@ -5,7 +7,7 @@ const tenancyService = require("../services/tenancyService");
 const createTenancy = async (req, res, next) => {
   try {
     const tenancy = await tenancyService.createTenancy(
-      req.user.id,
+      req.user,
       req.body
     );
 
@@ -21,7 +23,7 @@ const createTenancy = async (req, res, next) => {
 
 const getTenancies = async (req, res, next) => {
   try {
-    const tenancies = await tenancyService.getTenancies(req.user.id);
+    const tenancies = await tenancyService.getTenancies(req.user);
 
     res.status(200).json({
       success: true,
@@ -35,7 +37,7 @@ const getTenancies = async (req, res, next) => {
 const getTenancy = async (req, res, next) => {
   try {
     const tenancy = await tenancyService.getTenancy(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -51,7 +53,7 @@ const getTenancy = async (req, res, next) => {
 const updateTenancy = async (req, res, next) => {
   try {
     const tenancy = await tenancyService.updateTenancy(
-      req.user.id,
+      req.user,
       req.params.id,
       req.body
     );
@@ -69,7 +71,7 @@ const updateTenancy = async (req, res, next) => {
 const deleteTenancy = async (req, res, next) => {
   try {
     await tenancyService.deleteTenancy(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -89,3 +91,4 @@ module.exports = {
   updateTenancy,
   deleteTenancy,
 };
+

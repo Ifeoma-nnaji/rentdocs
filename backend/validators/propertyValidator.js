@@ -1,8 +1,42 @@
+
 "use strict";
 
 const { body, param } = require("express-validator");
 
+const allowedPropertyFields = [
+  "title",
+  "address",
+  "city",
+  "postcode",
+  "propertyType",
+  "bedrooms",
+  "monthlyRent",
+  "description",
+];
+
+const propertyFieldsValidator = body().custom((value) => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Invalid property data");
+  }
+
+  const submittedFields = Object.keys(value);
+
+  const invalidFields = submittedFields.filter(
+    (field) => !allowedPropertyFields.includes(field)
+  );
+
+  if (invalidFields.length > 0) {
+    throw new Error(
+      `Unsupported property fields: ${invalidFields.join(", ")}`
+    );
+  }
+
+  return true;
+});
+
 const createPropertyValidator = [
+  propertyFieldsValidator,
+
   body("title")
     .trim()
     .notEmpty()
@@ -57,3 +91,4 @@ module.exports = {
   createPropertyValidator,
   idValidator,
 };
+

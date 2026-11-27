@@ -5,7 +5,7 @@ const documentService = require("../services/documentService");
 const createDocument = async (req, res, next) => {
   try {
     const document = await documentService.createDocument(
-      req.user.id,
+      req.user,
       req.body
     );
 
@@ -19,9 +19,27 @@ const createDocument = async (req, res, next) => {
   }
 };
 
+const uploadDocument = async (req, res, next) => {
+  try {
+    const document = await documentService.uploadDocument(
+      req.user,
+      req.body,
+      req.file
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Document uploaded and text extracted successfully.",
+      data: document,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getDocuments = async (req, res, next) => {
   try {
-    const documents = await documentService.getDocuments(req.user.id);
+    const documents = await documentService.getDocuments(req.user);
 
     res.status(200).json({
       success: true,
@@ -35,7 +53,7 @@ const getDocuments = async (req, res, next) => {
 const getDocument = async (req, res, next) => {
   try {
     const document = await documentService.getDocument(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -51,7 +69,7 @@ const getDocument = async (req, res, next) => {
 const updateDocument = async (req, res, next) => {
   try {
     const document = await documentService.updateDocument(
-      req.user.id,
+      req.user,
       req.params.id,
       req.body
     );
@@ -69,7 +87,7 @@ const updateDocument = async (req, res, next) => {
 const deleteDocument = async (req, res, next) => {
   try {
     await documentService.deleteDocument(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -84,6 +102,7 @@ const deleteDocument = async (req, res, next) => {
 
 module.exports = {
   createDocument,
+  uploadDocument,
   getDocuments,
   getDocument,
   updateDocument,

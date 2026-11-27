@@ -1,3 +1,4 @@
+
 "use strict";
 
 const express = require("express");
@@ -5,33 +6,54 @@ const router = express.Router();
 
 const tenancyController = require("../controllers/tenancyController");
 const authMiddleware = require("../errors/authMiddleware");
+
 const {
   createTenancyValidator,
+  updateTenancyValidator,
   idValidator,
 } = require("../validators/tenancyValidator");
+
 const validate = require("../middleware/validate");
 
 router.use(authMiddleware);
 
+// Create tenancy
 router.post(
   "/",
   createTenancyValidator,
   validate,
-  tenancyController.createTenancy,
+  tenancyController.createTenancy
 );
 
-router.get("/", tenancyController.getTenancies);
+// Get all accessible tenancies
+router.get(
+  "/",
+  tenancyController.getTenancies
+);
 
-router.get("/:id", idValidator, validate, tenancyController.getTenancy);
+// Get one tenancy
+router.get(
+  "/:id",
+  idValidator,
+  validate,
+  tenancyController.getTenancy
+);
 
+// Update tenancy using partial updates
 router.put(
   "/:id",
   idValidator,
-  createTenancyValidator,
+  updateTenancyValidator,
   validate,
-  tenancyController.updateTenancy,
+  tenancyController.updateTenancy
 );
 
-router.delete("/:id", idValidator, validate, tenancyController.deleteTenancy);
+// Delete tenancy
+router.delete(
+  "/:id",
+  idValidator,
+  validate,
+  tenancyController.deleteTenancy
+);
 
 module.exports = router;

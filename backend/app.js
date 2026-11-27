@@ -11,6 +11,7 @@ const tenancyRoutes = require("./routes/tenancyRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const documentRoutes = require("./routes/documentRoutes");
 const analysisRoutes = require("./routes/analysisRoutes");
+const propertyAssignmentRoutes = require("./routes/propertyAssignmentRoutes");
 
 const errorMiddleware = require("./errors/errorMiddleware");
 
@@ -37,6 +38,7 @@ app.use("/api/tenancies", tenancyRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/analyses", analysisRoutes);
+app.use("/api/property-assignments", propertyAssignmentRoutes);
 
 // 404
 app.use((req, res) => {

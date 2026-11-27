@@ -1,3 +1,6 @@
+
+"use strict";
+
 const dotenv = require("dotenv");
 const path = require("path");
 
@@ -21,6 +24,19 @@ const env = {
     secret: process.env.JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   },
+
+  mail: {
+    host: process.env.MAIL_HOST,
+    port: Number(process.env.MAIL_PORT) || 587,
+    secure: process.env.MAIL_SECURE === "true",
+    user: process.env.MAIL_USER,
+    password: process.env.MAIL_PASSWORD,
+    from: process.env.MAIL_FROM,
+  },
+
+  frontendUrl: (
+    process.env.FRONTEND_URL || "http://localhost:5173"
+  ).replace(/\/+$/, ""),
 };
 
 module.exports = env;

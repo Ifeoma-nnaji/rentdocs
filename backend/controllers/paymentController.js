@@ -5,7 +5,7 @@ const paymentService = require("../services/paymentService");
 const createPayment = async (req, res, next) => {
   try {
     const payment = await paymentService.createPayment(
-      req.user.id,
+      req.user,
       req.body
     );
 
@@ -21,7 +21,7 @@ const createPayment = async (req, res, next) => {
 
 const getPayments = async (req, res, next) => {
   try {
-    const payments = await paymentService.getPayments(req.user.id);
+    const payments = await paymentService.getPayments(req.user);
 
     res.status(200).json({
       success: true,
@@ -35,7 +35,7 @@ const getPayments = async (req, res, next) => {
 const getPayment = async (req, res, next) => {
   try {
     const payment = await paymentService.getPayment(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -51,7 +51,7 @@ const getPayment = async (req, res, next) => {
 const updatePayment = async (req, res, next) => {
   try {
     const payment = await paymentService.updatePayment(
-      req.user.id,
+      req.user,
       req.params.id,
       req.body
     );
@@ -69,7 +69,7 @@ const updatePayment = async (req, res, next) => {
 const deletePayment = async (req, res, next) => {
   try {
     await paymentService.deletePayment(
-      req.user.id,
+      req.user,
       req.params.id
     );
 

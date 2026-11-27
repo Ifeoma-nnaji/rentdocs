@@ -1,3 +1,4 @@
+
 "use strict";
 
 const bcrypt = require("bcryptjs");
@@ -15,12 +16,15 @@ const register = async ({ firstName, lastName, email, password, phone }) => {
 
   const hashedPassword = await bcrypt.hash(password, 12);
 
+  // Public registrations must always create landlord accounts.
+  // Users cannot choose their own role during registration.
   const user = await User.create({
     firstName,
     lastName,
     email,
     password: hashedPassword,
     phone: phone || null,
+    role: "landlord",
   });
 
   const token = jwt.sign(

@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { useNavigate, useParams } from "react-router-dom";
-import "./AddTenant.css";
 
-const API_URL = "http://localhost:4000/api";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import api from "../services/api";
+import "./AddTenant.css";
 
 const initialForm = {
   firstName: "",
@@ -12,10 +11,11 @@ const initialForm = {
   phone: "",
   emergencyName: "",
   emergencyPhone: "",
+  propertyId: "",
   unitNumber: "",
   entryDate: "",
   rentAmount: "",
-  rentFrequency: "monthly/yearly",
+  rentFrequency: "monthly",
   rentDueDay: "1",
   tenancyStartDate: "",
   tenancyEndDate: "",
@@ -28,73 +28,58 @@ function AddTenant() {
 
   const [properties, setProperties] = useState([]);
   const [form, setForm] = useState(initialForm);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const getToken = () => {
-    return (
-      localStorage.getItem("token") ||
-      localStorage.getItem("accessToken") ||
-      localStorage.getItem("authToken")
-    );
-  };
-
-  const getHeaders = () => {
-    const token = getToken();
-
-    return token
-      ? {
-          Authorization: `Bearer ${token}`,
-        }
-      : {};
-  };
-
   useEffect(() => {
-    loadProperties();
-  }, []);
+    const loadProperties = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-  const loadProperties = async () => {
-    try {
-      setLoading(true);
-      setError("");
+        const response = await api.get("/properties");
 
-      const response = await axios.get(`${API_URL}/properties`, {
-        headers: getHeaders(),
-      });
+        
 
-      const data = response.data;
+        const propertyList = Array.isArray(response.data?.data)
+          ? response.data.data
+          : Array.isArray(response.data?.properties)
+            ? response.data.properties
+            : Array.isArray(response.data)
+              ? response.data
+              : [];
 
-      const propertyList = Array.isArray(data) ? data : data?.properties || [];
+        setProperties(propertyList);
+        setError(`DEBUG: ${propertyList.length} properties received`);
 
-      setProperties(propertyList);
+        console.log("PROPERTIES RECEIVED:", response.data);
+        console.log("PROPERTY LIST:", propertyList);
 
-      if (propertyId) {
-        const selectedProperty = propertyList.find(
-          (property) =>
-            String(property.id || property._id || property.propertyId) ===
-            String(propertyId),
-        );
+        if (propertyId) {
+          const selectedProperty = propertyList.find(
+            (property) => String(property.id) === String(propertyId)
+          );
 
-        if (selectedProperty) {
-          setForm((current) => ({
-            ...current,
-            propertyId:
-              selectedProperty.id ||
-              selectedProperty._id ||
-              selectedProperty.propertyId,
-          }));
+          if (selectedProperty) {
+            setForm((current) => ({
+              ...current,
+              propertyId: String(selectedProperty.id),
+            }));
+          }
         }
+      } catch (err) {
+        console.error("Error loading properties:", err);
+        setError(
+          err.response?.data?.message || "Unable to load properties."
+        );
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      console.error("Error loading properties:", err);
+    };
 
-      setError(err.response?.data?.message || "Unable to load properties.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    loadProperties();
+  }, [propertyId]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -105,16 +90,8 @@ function AddTenant() {
     }));
   };
 
-  const handleFrequencyChange = (event) => {
-    setForm((current) => ({
-      ...current,
-      rentFrequency: event.target.value,
-    }));
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
-
     setError("");
 
     if (!form.firstName.trim()) {
@@ -146,39 +123,25 @@ function AddTenant() {
       setSaving(true);
 
       const payload = {
-        propertyId: form.propertyId,
-
+        propertyId: Number(form.propertyId),
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
-
         name: `${form.firstName.trim()} ${form.lastName.trim()}`,
-
         email: form.email.trim(),
         phone: form.phone.trim(),
-
         emergencyName: form.emergencyName.trim(),
         emergencyPhone: form.emergencyPhone.trim(),
-
         unitNumber: form.unitNumber.trim(),
-
         entryDate: form.entryDate,
-
         rentAmount: Number(form.rentAmount),
-
         rentFrequency: form.rentFrequency,
-
         rentDueDay: Number(form.rentDueDay),
-
         tenancyStartDate: form.tenancyStartDate || form.entryDate,
-
         tenancyEndDate: form.tenancyEndDate || null,
-
         notes: form.notes.trim(),
       };
 
-      const response = await axios.post(`${API_URL}/tenants`, payload, {
-        headers: getHeaders(),
-      });
+      const response = await api.post("/tenants", payload);
 
       console.log("Tenant created:", response.data);
 
@@ -186,7 +149,9 @@ function AddTenant() {
     } catch (err) {
       console.error("Error creating tenant:", err);
 
-      setError(err.response?.data?.message || "Unable to add tenant.");
+      setError(
+        err.response?.data?.message || "Unable to add tenant."
+      );
     } finally {
       setSaving(false);
     }
@@ -195,15 +160,13 @@ function AddTenant() {
   if (loading) {
     return (
       <div className="add-tenant-page">
-        <div className="loading-card">Loading...</div>
+        <div className="loading-card">Loading properties...</div>
       </div>
     );
   }
 
   return (
     <div className="add-tenant-page">
-      {/* HEADER */}
-
       <div className="add-tenant-header">
         <div>
           <button
@@ -215,7 +178,6 @@ function AddTenant() {
           </button>
 
           <h1>Add New Tenant</h1>
-
           <p>Add the tenant's details and tenancy information.</p>
         </div>
       </div>
@@ -223,12 +185,9 @@ function AddTenant() {
       {error && <div className="page-error">{error}</div>}
 
       <form className="tenant-form" onSubmit={handleSubmit}>
-        {/* TENANT DETAILS */}
-
         <div className="form-card">
           <div className="form-card-header">
             <div className="form-number">1</div>
-
             <div>
               <h2>Tenant Details</h2>
               <p>Enter the tenant's personal and contact information.</p>
@@ -282,12 +241,9 @@ function AddTenant() {
           </div>
         </div>
 
-        {/* EMERGENCY CONTACT */}
-
         <div className="form-card">
           <div className="form-card-header">
             <div className="form-number">2</div>
-
             <div>
               <h2>Emergency Contact</h2>
               <p>Optional emergency contact information.</p>
@@ -319,12 +275,9 @@ function AddTenant() {
           </div>
         </div>
 
-        {/* PROPERTY */}
-
         <div className="form-card">
           <div className="form-card-header">
             <div className="form-number">3</div>
-
             <div>
               <h2>Property & Unit</h2>
               <p>Assign this tenant to a specific property and unit.</p>
@@ -338,21 +291,20 @@ function AddTenant() {
                 name="propertyId"
                 value={form.propertyId}
                 onChange={handleChange}
+                required
               >
                 <option value="">Select property</option>
 
-                {properties.map((property) => {
-                  const id = property.id || property._id || property.propertyId;
-
-                  return (
-                    <option key={id} value={id}>
-                      {property.name ||
-                        property.propertyName ||
-                        "Unnamed Property"}
-                    </option>
-                  );
-                })}
+                {properties.map((property) => (
+                  <option key={property.id} value={property.id}>
+                    {property.title} — {property.address}
+                  </option>
+                ))}
               </select>
+
+              {properties.length === 0 && (
+                <small>No properties were returned by the server.</small>
+              )}
             </label>
 
             <label>
@@ -368,12 +320,9 @@ function AddTenant() {
           </div>
         </div>
 
-        {/* TENANCY */}
-
         <div className="form-card">
           <div className="form-card-header">
             <div className="form-number">4</div>
-
             <div>
               <h2>Tenancy Information</h2>
               <p>Record when the tenancy starts and the agreed rent.</p>
@@ -388,6 +337,7 @@ function AddTenant() {
                 name="entryDate"
                 value={form.entryDate}
                 onChange={handleChange}
+                required
               />
             </label>
 
@@ -421,6 +371,7 @@ function AddTenant() {
                 placeholder="0.00"
                 min="0"
                 step="0.01"
+                required
               />
             </label>
 
@@ -440,7 +391,7 @@ function AddTenant() {
                     name="rentFrequency"
                     value="monthly"
                     checked={form.rentFrequency === "monthly"}
-                    onChange={handleFrequencyChange}
+                    onChange={handleChange}
                   />
                   <span>Monthly</span>
                 </label>
@@ -457,7 +408,7 @@ function AddTenant() {
                     name="rentFrequency"
                     value="yearly"
                     checked={form.rentFrequency === "yearly"}
-                    onChange={handleFrequencyChange}
+                    onChange={handleChange}
                   />
                   <span>Yearly</span>
                 </label>
@@ -484,19 +435,16 @@ function AddTenant() {
                             : "th"}{" "}
                       of the month
                     </option>
-                  ),
+                  )
                 )}
               </select>
             </label>
           </div>
         </div>
 
-        {/* NOTES */}
-
         <div className="form-card">
           <div className="form-card-header">
             <div className="form-number">5</div>
-
             <div>
               <h2>Additional Notes</h2>
               <p>Add any useful information about this tenant.</p>
@@ -517,8 +465,6 @@ function AddTenant() {
           </div>
         </div>
 
-        {/* ACTIONS */}
-
         <div className="form-actions">
           <button
             type="button"
@@ -529,7 +475,11 @@ function AddTenant() {
             Cancel
           </button>
 
-          <button type="submit" className="primary-button" disabled={saving}>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={saving || properties.length === 0}
+          >
             {saving ? "Adding Tenant..." : "Add Tenant"}
           </button>
         </div>

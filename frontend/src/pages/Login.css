@@ -183,3 +183,138 @@
     font-size: 24px;
   }
 }
+/* Password field with show/hide button */
+.password-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.password-label-row label {
+  color: #514b5b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.forgot-password-link {
+  color: #6d4aff;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+}
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  padding-right: 46px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8b8495;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: #f3efff;
+  color: #6d4aff;
+}
+
+.password-toggle:focus-visible,
+.forgot-password-link:focus-visible {
+  outline: 2px solid #6d4aff;
+  outline-offset: 3px;
+}
+
+.password-toggle svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Password field with show/hide button */
+.password-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.password-label-row label {
+  color: #514b5b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.forgot-password-link {
+  color: #6d4aff;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+}
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  padding-right: 46px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #8b8495;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: #f3efff;
+  color: #6d4aff;
+}
+
+.password-toggle:focus-visible,
+.forgot-password-link:focus-visible {
+  outline: 2px solid #6d4aff;
+  outline-offset: 3px;
+}
+
+.password-toggle svg {
+  display: block;
+  flex-shrink: 0;
+}

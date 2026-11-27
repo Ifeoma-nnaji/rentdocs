@@ -1,3 +1,4 @@
+
 "use strict";
 
 const propertyService = require("../services/propertyService");
@@ -5,7 +6,7 @@ const propertyService = require("../services/propertyService");
 const createProperty = async (req, res, next) => {
   try {
     const property = await propertyService.createProperty(
-      req.user.id,
+      req.user,
       req.body
     );
 
@@ -21,7 +22,7 @@ const createProperty = async (req, res, next) => {
 
 const getProperties = async (req, res, next) => {
   try {
-    const properties = await propertyService.getProperties(req.user.id);
+    const properties = await propertyService.getProperties(req.user);
 
     res.status(200).json({
       success: true,
@@ -35,7 +36,7 @@ const getProperties = async (req, res, next) => {
 const getProperty = async (req, res, next) => {
   try {
     const property = await propertyService.getProperty(
-      req.user.id,
+      req.user,
       req.params.id
     );
 
@@ -51,7 +52,7 @@ const getProperty = async (req, res, next) => {
 const updateProperty = async (req, res, next) => {
   try {
     const property = await propertyService.updateProperty(
-      req.user.id,
+      req.user,
       req.params.id,
       req.body
     );
@@ -68,7 +69,7 @@ const updateProperty = async (req, res, next) => {
 
 const deleteProperty = async (req, res, next) => {
   try {
-    await propertyService.deleteProperty(req.user.id, req.params.id);
+    await propertyService.deleteProperty(req.user, req.params.id);
 
     res.status(200).json({
       success: true,
@@ -86,3 +87,4 @@ module.exports = {
   updateProperty,
   deleteProperty,
 };
+

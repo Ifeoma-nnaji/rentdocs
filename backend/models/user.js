@@ -34,6 +34,18 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "userId",
         as: "analyses",
       });
+
+      // Property assignments received by this user.
+      User.hasMany(models.PropertyAssignment, {
+        foreignKey: "userId",
+        as: "receivedPropertyAssignments",
+      });
+
+      // Property assignments created by this user.
+      User.hasMany(models.PropertyAssignment, {
+        foreignKey: "assignedByUserId",
+        as: "madePropertyAssignments",
+      });
     }
   }
 
@@ -76,9 +88,15 @@ module.exports = (sequelize, DataTypes) => {
       },
 
       role: {
-        type: DataTypes.ENUM("user", "admin"),
+        type: DataTypes.ENUM(
+          "user",
+          "landlord",
+          "agent",
+          "staff",
+          "admin"
+        ),
         allowNull: false,
-        defaultValue: "user",
+        defaultValue: "landlord",
       },
     },
     {
