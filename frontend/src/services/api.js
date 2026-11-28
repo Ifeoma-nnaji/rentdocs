@@ -2,16 +2,22 @@
 import axios from "axios";
 import { Capacitor } from "@capacitor/core";
 
-// Select the correct backend address for each platform.
 const getApiBaseUrl = () => {
   const platform = Capacitor.getPlatform();
 
-  if (platform === "android") {
-    // Android emulator connects to the Mac through ADB reverse.
-    return "http://localhost:4000/api";
+  // Use environment variable when provided.
+  const configuredUrl = import.meta.env.VITE_API_URL;
+
+  if (configuredUrl) {
+    return configuredUrl.replace(/\/+$/, "");
   }
 
-  // Browser on Mac and iOS simulator.
+  // Android emulator
+  if (platform === "android") {
+    return "http://10.0.2.2:4000/api";
+  }
+
+  // Local browser and iOS simulator
   return "http://localhost:4000/api";
 };
 
@@ -35,7 +41,7 @@ api.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error),
+  (error) => Promise.reject(error)
 );
 
 export default api;
