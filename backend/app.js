@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -20,24 +19,33 @@ const errorMiddleware = require("./errors/errorMiddleware");
 
 const app = express();
 
-const allowedOrigins = [
-  env.frontendUrl,
+const allowedOrigins = new Set([
+  "https://rentdocs-wq3n.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
-].filter(Boolean);
+  ...(env.frontendUrl ? [env.frontendUrl] : []),
+].map((origin) => origin.replace(/\/+$/, "")));
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin.replace(/\/+$/, ""))) {
+      return callback(null, true);
+    }
 
-      return callback(new Error("Not allowed by CORS"));
-    },
-    credentials: true,
-  })
-);
+    console.error("Blocked CORS origin:", origin);
+    return callback(null, false);
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+  optionsSuccessStatus: 204,
+};
+
+// CORS must run before routes and other middleware.
+app.use(cors(corsOptions));
+
+// Explicitly handle browser preflight requests.
+app.options(/.*/, cors(corsOptions));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
