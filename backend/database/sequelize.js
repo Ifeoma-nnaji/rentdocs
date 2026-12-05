@@ -5,9 +5,9 @@ const { Sequelize } = require("sequelize");
 const dotenv = require("dotenv");
 const path = require("path");
 
+// Load local .env values without overriding Railway's environment variables.
 dotenv.config({
   path: path.resolve(__dirname, "../.env"),
-  override: true,
 });
 
 const sequelize = new Sequelize(
