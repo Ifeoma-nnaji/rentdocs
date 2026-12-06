@@ -3,6 +3,7 @@
 const models = require("../models");
 const { User } = models;
 const AppError = require("../errors/AppError");
+const { Op } = require("sequelize");
 
 const getMe = async (userId) => {
   const user = await User.findByPk(userId, {
@@ -98,7 +99,7 @@ const exportMyData = async (userId) => {
   if (models.PropertyAssignment) {
     const assignments = await models.PropertyAssignment.findAll({
       where: {
-        [models.Sequelize.Op.or]: [
+        [Op.or]: [
           { userId },
           { assignedByUserId: userId },
         ],
