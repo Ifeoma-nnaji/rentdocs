@@ -14,17 +14,20 @@ const paymentRoutes = require("./routes/paymentRoutes");
 const documentRoutes = require("./routes/documentRoutes");
 const analysisRoutes = require("./routes/analysisRoutes");
 const propertyAssignmentRoutes = require("./routes/propertyAssignmentRoutes");
+const maintenanceRoutes = require("./routes/maintenanceRoutes");
 
 const errorMiddleware = require("./errors/errorMiddleware");
 
 const app = express();
 
-const allowedOrigins = new Set([
-  "https://rentdocs-wq3n.vercel.app",
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-  ...(env.frontendUrl ? [env.frontendUrl] : []),
-].map((origin) => origin.replace(/\/+$/, "")));
+const allowedOrigins = new Set(
+  [
+    "https://rentdocs-wq3n.vercel.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    ...(env.frontendUrl ? [env.frontendUrl] : []),
+  ].map((origin) => origin.replace(/\/+$/, "")),
+);
 
 const corsOptions = {
   origin(origin, callback) {
@@ -35,22 +38,19 @@ const corsOptions = {
     console.error("Blocked CORS origin:", origin);
     return callback(null, false);
   },
+
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
   optionsSuccessStatus: 204,
 };
 
-// CORS must run before routes and other middleware.
 app.use(cors(corsOptions));
-
-// Explicitly handle browser preflight requests.
 app.options(/.*/, cors(corsOptions));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health check
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -58,7 +58,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/properties", propertyRoutes);
@@ -68,8 +67,8 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/analyses", analysisRoutes);
 app.use("/api/property-assignments", propertyAssignmentRoutes);
+app.use("/api/maintenance", maintenanceRoutes);
 
-// 404
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -77,7 +76,6 @@ app.use((req, res) => {
   });
 });
 
-// Error handler — must be last
 app.use(errorMiddleware);
 
 module.exports = app;
