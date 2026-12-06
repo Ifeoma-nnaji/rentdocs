@@ -1,0 +1,119 @@
+.privacy-page {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+  color: #243447;
+}
+
+.privacy-header {
+  margin-bottom: 24px;
+}
+
+.privacy-eyebrow {
+  margin: 0 0 8px;
+  color: #52728c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.privacy-header h1 {
+  margin: 0 0 10px;
+  color: #17324b;
+  font-size: clamp(26px, 4vw, 36px);
+}
+
+.privacy-header > p:not(.privacy-eyebrow) {
+  max-width: 680px;
+  color: #66788a;
+  line-height: 1.65;
+}
+
+.privacy-review-note {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e6d5a8;
+  border-radius: 8px;
+  background: #fff9e9;
+  color: #725b20;
+  font-size: 13px;
+}
+
+.privacy-card {
+  margin: 16px 0;
+  padding: 22px;
+  border: 1px solid #e5eaf0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(22, 45, 68, 0.04);
+}
+
+.privacy-card h2 {
+  margin: 0 0 12px;
+  color: #17324b;
+  font-size: 18px;
+}
+
+.privacy-card p,
+.privacy-card li {
+  color: #586b7e;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.privacy-card p:last-child {
+  margin-bottom: 0;
+}
+
+.privacy-card ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.privacy-card a:not(.privacy-contact-button) {
+  color: #167c91;
+  text-decoration: underline;
+}
+
+.privacy-contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  background: #176b80;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.privacy-contact-address {
+  margin-top: 12px;
+}
+
+.privacy-footer {
+  margin-top: 22px;
+  padding: 16px 18px;
+  border-left: 3px solid #d5a642;
+  background: #f7f8fa;
+}
+
+.privacy-footer p {
+  margin: 0;
+  color: #647386;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .privacy-page {
+    padding: 20px 14px 40px;
+  }
+
+  .privacy-card {
+    padding: 17px;
+  }
+}
