@@ -1,374 +1,288 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./Settings.css";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:4000/api"
+).replace(/\\/+$/, "");
+
+const emptyProfile = {
+  id: null,
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+};
+
+function getToken() {
+  return (
+    localStorage.getItem("token") ||
+    localStorage.getItem("rentdocs_token") ||
+    localStorage.getItem("accessToken") ||
+    localStorage.getItem("authToken")
+  );
+}
+
+function getAuthHeaders() {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 function Settings() {
+  const navigate = useNavigate();
   const [activeSection, setActiveSection] = useState("profile");
+  const [profile, setProfile] = useState(emptyProfile);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
-  const [profile, setProfile] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    country: "",
-    currency: "",
-  });
+  useEffect(() => {
+    let active = true;
 
-  const [rentCycle, setRentCycle] = useState("yearly");
+    const loadProfile = async () => {
+      if (!getToken()) {
+        if (active) {
+          setError("Your session has expired. Please sign in again.");
+          setLoading(false);
+        }
+        return;
+      }
 
-  const [notifications, setNotifications] = useState({
-    rentDue: true,
-    rentExpired: true,
-    tenantNotice: true,
-    paymentReceived: true,
-  });
+      try {
+        const response = await axios.get(`${API_URL}/users/me`, {
+          headers: getAuthHeaders(),
+        });
+        const user = response.data?.data || response.data?.user || response.data;
+
+        if (active) {
+          setProfile({
+            id: user?.id ?? null,
+            firstName: user?.firstName || "",
+            lastName: user?.lastName || "",
+            email: user?.email || "",
+            phone: user?.phone || "",
+          });
+        }
+      } catch (requestError) {
+        if (active) {
+          setError(
+            requestError.response?.data?.message ||
+              "Unable to load your account settings."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadProfile();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleProfileChange = (event) => {
     const { name, value } = event.target;
-
-    setProfile((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    setProfile((current) => ({ ...current, [name]: value }));
+    setMessage("");
+    setError("");
   };
 
-  const handleNotificationChange = (name) => {
-    setNotifications((previous) => ({
-      ...previous,
-      [name]: !previous[name],
-    }));
-  };
-
-  const handleSave = (event) => {
+  const handleSaveProfile = async (event) => {
     event.preventDefault();
+    setMessage("");
+    setError("");
 
-    // Backend connection will be added later.
-    alert("Settings saved.");
+    if (!profile.id) {
+      setError("Your account could not be identified. Please sign in again.");
+      return;
+    }
+
+    if (!profile.firstName.trim() || !profile.lastName.trim()) {
+      setError("First name and last name are required.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const response = await axios.put(
+        `${API_URL}/users/${profile.id}`,
+        {
+          firstName: profile.firstName.trim(),
+          lastName: profile.lastName.trim(),
+          email: profile.email.trim(),
+          phone: profile.phone.trim(),
+        },
+        { headers: getAuthHeaders() }
+      );
+
+      const updated = response.data?.data || response.data?.user || response.data;
+      setProfile((current) => ({
+        ...current,
+        firstName: updated?.firstName ?? current.firstName,
+        lastName: updated?.lastName ?? current.lastName,
+        email: updated?.email ?? current.email,
+        phone: updated?.phone ?? current.phone,
+      }));
+      setMessage("Your profile information has been saved.");
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          "Your profile could not be saved. Please try again."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLogout = () => {
+    [
+      "token",
+      "rentdocs_token",
+      "accessToken",
+      "authToken",
+      "user",
+      "rentdocs_user",
+    ].forEach((key) => localStorage.removeItem(key));
+
+    sessionStorage.clear();
+    navigate("/login", { replace: true });
   };
 
   const renderProfile = () => (
-    <div className="settings-card">
+    <section className="settings-card">
       <div className="settings-card-header">
         <h2>Profile Information</h2>
-        <p>Manage your personal information and account details.</p>
+        <p>Update the personal information associated with your account.</p>
       </div>
-
       <div className="settings-card-body">
         <div className="profile-top">
           <div className="profile-avatar">
-            {profile.name
-              ? profile.name
-                  .split(" ")
-                  .map((word) => word[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase()
-              : "JD"}
+            {profile.firstName || profile.lastName
+              ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase()
+              : "U"}
           </div>
-
           <div>
-            <h3>{profile.name || "Your Name"}</h3>
-            <p>Property owner / landlord account</p>
+            <h3>{`${profile.firstName} ${profile.lastName}`.trim() || "Your account"}</h3>
+            <p>{profile.email}</p>
           </div>
         </div>
 
-        <form onSubmit={handleSave}>
+        <form onSubmit={handleSaveProfile}>
           <div className="settings-form-grid">
             <label>
-              Full Name
-              <input
-                type="text"
-                name="name"
-                value={profile.name}
-                onChange={handleProfileChange}
-                placeholder="Enter your full name"
-              />
+              First Name
+              <input name="firstName" value={profile.firstName} onChange={handleProfileChange} maxLength={100} autoComplete="given-name" required />
             </label>
-
+            <label>
+              Last Name
+              <input name="lastName" value={profile.lastName} onChange={handleProfileChange} maxLength={100} autoComplete="family-name" required />
+            </label>
             <label>
               Email Address
-              <input
-                type="email"
-                name="email"
-                value={profile.email}
-                onChange={handleProfileChange}
-                placeholder="Enter your email"
-              />
+              <input type="email" name="email" value={profile.email} onChange={handleProfileChange} autoComplete="email" required />
             </label>
-
             <label>
               Phone Number
-              <input
-                type="tel"
-                name="phone"
-                value={profile.phone}
-                onChange={handleProfileChange}
-                placeholder="Enter your phone number"
-              />
-            </label>
-
-            <label>
-              Country
-              <select
-                name="country"
-                value={profile.country}
-                onChange={handleProfileChange}
-              >
-                <option value="">Select country</option>
-                <option value="Nigeria">Nigeria</option>
-                <option value="United Kingdom">United Kingdom</option>
-                <option value="United States">United States</option>
-                <option value="Canada">Canada</option>
-                <option value="Ghana">Ghana</option>
-                <option value="Kenya">Kenya</option>
-                <option value="South Africa">South Africa</option>
-                <option value="Australia">Australia</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-
-            <label>
-              Currency
-              <select
-                name="currency"
-                value={profile.currency}
-                onChange={handleProfileChange}
-              >
-                <option value="">Select currency</option>
-                <option value="NGN">₦ Nigerian Naira</option>
-                <option value="GBP">£ British Pound</option>
-                <option value="USD">$ US Dollar</option>
-                <option value="EUR">€ Euro</option>
-                <option value="CAD">$ Canadian Dollar</option>
-                <option value="GHS">₵ Ghanaian Cedi</option>
-                <option value="KES">KSh Kenyan Shilling</option>
-                <option value="ZAR">R South African Rand</option>
-                <option value="AUD">$ Australian Dollar</option>
-              </select>
+              <input type="tel" name="phone" value={profile.phone} onChange={handleProfileChange} maxLength={30} autoComplete="tel" />
             </label>
           </div>
-
           <div className="settings-actions">
-            <button type="submit" className="settings-save-button">
-              Save Changes
+            <button className="settings-save-button" type="submit" disabled={saving || loading || !profile.id}>
+              {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </section>
   );
 
   const renderRentPreferences = () => (
-    <div className="settings-card">
+    <section className="settings-card">
       <div className="settings-card-header">
         <h2>Rent Preferences</h2>
+        <p>Default rent-cycle preferences for your account.</p>
+      </div>
+      <div className="settings-card-body">
         <p>
-          Choose the default payment cycle you normally use for your tenants.
+          Rent-cycle preferences are not yet stored by the RentDocs backend.
+          This option will become available when account preferences have a
+          dedicated, persistent settings endpoint.
         </p>
       </div>
-
-      <div className="settings-card-body">
-        <div className="cycle-options">
-          <button
-            type="button"
-            className={`cycle-option ${
-              rentCycle === "monthly" ? "active" : ""
-            }`}
-            onClick={() => setRentCycle("monthly")}
-          >
-            <strong>Monthly</strong>
-            <span>Tenants pay rent every month.</span>
-          </button>
-
-          <button
-            type="button"
-            className={`cycle-option ${rentCycle === "yearly" ? "active" : ""}`}
-            onClick={() => setRentCycle("yearly")}
-          >
-            <strong>Yearly</strong>
-            <span>Tenants pay rent once every year.</span>
-          </button>
-        </div>
-
-        <div className="settings-actions">
-          <button
-            type="button"
-            className="settings-save-button"
-            onClick={() => alert("Rent preference saved.")}
-          >
-            Save Preference
-          </button>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 
   const renderNotifications = () => (
-    <div className="settings-card">
+    <section className="settings-card">
       <div className="settings-card-header">
         <h2>Notifications</h2>
+        <p>Manage notifications for important rental events.</p>
+      </div>
+      <div className="settings-card-body">
         <p>
-          Choose which important rental events you want RentDocs to notify you
-          about.
+          Notification preferences are not yet connected to persistent account
+          settings or a notification delivery service. No changes are being
+          saved from this screen at present.
         </p>
       </div>
-
-      <div className="settings-card-body">
-        <div className="preference-list">
-          <div className="preference-row">
-            <div className="preference-info">
-              <strong>Rent Due Reminders</strong>
-              <span>
-                Get reminders when a tenant's rent payment is approaching.
-              </span>
-            </div>
-
-            <label className="settings-toggle">
-              <input
-                type="checkbox"
-                checked={notifications.rentDue}
-                onChange={() => handleNotificationChange("rentDue")}
-              />
-              <span className="toggle-slider"></span>
-            </label>
-          </div>
-
-          <div className="preference-row">
-            <div className="preference-info">
-              <strong>Rent Expiry Alerts</strong>
-              <span>
-                Be alerted when a tenancy or rent period is approaching expiry.
-              </span>
-            </div>
-
-            <label className="settings-toggle">
-              <input
-                type="checkbox"
-                checked={notifications.rentExpired}
-                onChange={() => handleNotificationChange("rentExpired")}
-              />
-              <span className="toggle-slider"></span>
-            </label>
-          </div>
-
-          <div className="preference-row">
-            <div className="preference-info">
-              <strong>Tenant Notices</strong>
-              <span>
-                Receive alerts when tenants submit move-out or other notices.
-              </span>
-            </div>
-
-            <label className="settings-toggle">
-              <input
-                type="checkbox"
-                checked={notifications.tenantNotice}
-                onChange={() => handleNotificationChange("tenantNotice")}
-              />
-              <span className="toggle-slider"></span>
-            </label>
-          </div>
-
-          <div className="preference-row">
-            <div className="preference-info">
-              <strong>Payment Received</strong>
-              <span>
-                Get notified when a rent payment is recorded for a tenant.
-              </span>
-            </div>
-
-            <label className="settings-toggle">
-              <input
-                type="checkbox"
-                checked={notifications.paymentReceived}
-                onChange={() => handleNotificationChange("paymentReceived")}
-              />
-              <span className="toggle-slider"></span>
-            </label>
-          </div>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 
   const renderSecurity = () => (
-    <>
-      <div className="settings-card">
-        <div className="settings-card-header">
-          <h2>Security</h2>
-          <p>Manage your password and account security.</p>
+    <section className="settings-card">
+      <div className="settings-card-header">
+        <h2>Security</h2>
+        <p>Manage access to your RentDocs account.</p>
+      </div>
+      <div className="settings-card-body">
+        <div className="security-action">
+          <div>
+            <strong>Change Password</strong>
+            <span>Request a secure password-reset link by email.</span>
+          </div>
+          <button type="button" className="security-button" onClick={() => navigate("/forgot-password")}>
+            Reset Password
+          </button>
         </div>
-
-        <div className="settings-card-body">
-          <div className="security-action">
-            <div>
-              <strong>Change Password</strong>
-              <span>Update the password you use to access RentDocs.</span>
-            </div>
-
-            <button
-              type="button"
-              className="security-button"
-              onClick={() => alert("Password change will be connected soon.")}
-            >
-              Change Password
-            </button>
+        <div className="security-action">
+          <div>
+            <strong>Log Out</strong>
+            <span>Sign out of RentDocs on this device.</span>
           </div>
-
-          <div className="security-action">
-            <div>
-              <strong>Log Out</strong>
-              <span>Sign out of your RentDocs account on this device.</span>
-            </div>
-
-            <button
-              type="button"
-              className="security-button"
-              onClick={() =>
-                alert("Logout will be connected to authentication.")
-              }
-            >
-              Log Out
-            </button>
+          <button type="button" className="security-button" onClick={handleLogout}>
+            Log Out
+          </button>
+        </div>
+        <div className="security-action">
+          <div>
+            <strong>Delete Account</strong>
+            <span>
+              Account deletion is not enabled here because property, tenancy,
+              payment and document records may need retention or transfer.
+              Contact RentDocs support to submit a request.
+            </span>
           </div>
-
-          <div className="security-action">
-            <div>
-              <strong>Delete Account</strong>
-              <span>
-                Permanently delete your account and associated information.
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className="security-button danger"
-              onClick={() => alert("Account deletion will be connected later.")}
-            >
-              Delete Account
-            </button>
-          </div>
+          <a className="security-button danger" href="mailto:rentdocssupport@gmail.com?subject=RentDocs%20account%20deletion%20request">
+            Contact Support
+          </a>
         </div>
       </div>
-    </>
+    </section>
   );
 
-  const renderContent = () => {
-    switch (activeSection) {
-      case "profile":
-        return renderProfile();
-
-      case "rent":
-        return renderRentPreferences();
-
-      case "notifications":
-        return renderNotifications();
-
-      case "security":
-        return renderSecurity();
-
-      default:
-        return renderProfile();
-    }
+  const content = {
+    profile: renderProfile,
+    rent: renderRentPreferences,
+    notifications: renderNotifications,
+    security: renderSecurity,
   };
+
+  if (loading) {
+    return <div className="settings-page"><p>Loading your settings...</p></div>;
+  }
 
   return (
     <div className="settings-page">
@@ -377,54 +291,17 @@ function Settings() {
         <p>Manage your RentDocs account and preferences.</p>
       </div>
 
+      {message && <div className="profile-success" role="status">{message}</div>}
+      {error && <div className="profile-error" role="alert">{error}</div>}
+
       <div className="settings-layout">
-        <aside className="settings-nav">
-          <button
-            type="button"
-            className={`settings-nav-button ${
-              activeSection === "profile" ? "active" : ""
-            }`}
-            onClick={() => setActiveSection("profile")}
-          >
-            <span className="settings-nav-icon">👤</span>
-            Profile
-          </button>
-
-          <button
-            type="button"
-            className={`settings-nav-button ${
-              activeSection === "rent" ? "active" : ""
-            }`}
-            onClick={() => setActiveSection("rent")}
-          >
-            <span className="settings-nav-icon">💰</span>
-            Rent Preferences
-          </button>
-
-          <button
-            type="button"
-            className={`settings-nav-button ${
-              activeSection === "notifications" ? "active" : ""
-            }`}
-            onClick={() => setActiveSection("notifications")}
-          >
-            <span className="settings-nav-icon">🔔</span>
-            Notifications
-          </button>
-
-          <button
-            type="button"
-            className={`settings-nav-button ${
-              activeSection === "security" ? "active" : ""
-            }`}
-            onClick={() => setActiveSection("security")}
-          >
-            <span className="settings-nav-icon">🔐</span>
-            Security
-          </button>
+        <aside className="settings-nav" aria-label="Settings sections">
+          <button type="button" className={`settings-nav-button ${activeSection === "profile" ? "active" : ""}`} onClick={() => setActiveSection("profile")}>👤 Profile</button>
+          <button type="button" className={`settings-nav-button ${activeSection === "rent" ? "active" : ""}`} onClick={() => setActiveSection("rent")}>💰 Rent Preferences</button>
+          <button type="button" className={`settings-nav-button ${activeSection === "notifications" ? "active" : ""}`} onClick={() => setActiveSection("notifications")}>🔔 Notifications</button>
+          <button type="button" className={`settings-nav-button ${activeSection === "security" ? "active" : ""}`} onClick={() => setActiveSection("security")}>🔐 Security</button>
         </aside>
-
-        <main className="settings-content">{renderContent()}</main>
+        <main className="settings-content">{content[activeSection]()}</main>
       </div>
     </div>
   );
