@@ -2,217 +2,151 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./Profile.css";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:4000/api"
+).replace(/\/+$/, "");
 
 const initialProfile = {
+  id: null,
   firstName: "",
   lastName: "",
   email: "",
   phone: "",
-  country: "",
-  currency: "",
-  bio: "",
+  role: "",
 };
+
+function getToken() {
+  return (
+    localStorage.getItem("token") ||
+    localStorage.getItem("rentdocs_token") ||
+    localStorage.getItem("accessToken") ||
+    localStorage.getItem("authToken")
+  );
+}
+
+function getHeaders() {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 function Profile() {
   const [profile, setProfile] = useState(initialProfile);
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [changingPassword, setChangingPassword] = useState(false);
-
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-
-  const getToken = () => {
-    return (
-      localStorage.getItem("token") ||
-      localStorage.getItem("accessToken") ||
-      localStorage.getItem("authToken")
-    );
-  };
-
-  const getHeaders = () => {
-    const token = getToken();
-
-    if (!token) {
-      return {};
-    }
-
-    return {
-      Authorization: `Bearer ${token}`,
-    };
-  };
-
   useEffect(() => {
-    loadProfile();
-  }, []);
+    let active = true;
 
-  const loadProfile = async () => {
-    try {
-      setLoading(true);
-      setError("");
+    const loadProfile = async () => {
+      if (!getToken()) {
+        setError("Your session has expired. Please sign in again.");
+        setLoading(false);
+        return;
+      }
 
-      const response = await axios.get(`${API_URL}/profile`, {
-        headers: getHeaders(),
-      });
+      try {
+        const response = await axios.get(`${API_URL}/users/me`, {
+          headers: getHeaders(),
+        });
 
-      const data = response.data?.user || response.data;
+        const user = response.data?.data || response.data?.user || response.data;
 
-      setProfile({
-        firstName: data?.firstName || data?.first_name || "",
-        lastName: data?.lastName || data?.last_name || "",
-        email: data?.email || "",
-        phone: data?.phone || data?.phoneNumber || "",
-        country: data?.country || "",
-        currency: data?.currency || "",
-        bio: data?.bio || "",
-      });
-    } catch (err) {
-      console.error("Error loading profile:", err);
-
-      const savedProfile = localStorage.getItem("profile");
-
-      if (savedProfile) {
-        try {
-          setProfile(JSON.parse(savedProfile));
-        } catch {
-          setProfile(initialProfile);
+        if (active) {
+          setProfile({
+            id: user?.id ?? null,
+            firstName: user?.firstName || "",
+            lastName: user?.lastName || "",
+            email: user?.email || "",
+            phone: user?.phone || "",
+            role: user?.role || "",
+          });
         }
+      } catch (requestError) {
+        if (active) {
+          setError(
+            requestError.response?.data?.message ||
+              "Unable to load your profile. Please sign in again and retry."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
       }
+    };
 
-      if (err.response?.status !== 404) {
-        setError(err.response?.data?.message || "Unable to load profile.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+    loadProfile();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-
-    setProfile((current) => ({
-      ...current,
-      [name]: value,
-    }));
-
+    setProfile((current) => ({ ...current, [name]: value }));
     setMessage("");
     setError("");
   };
 
   const handleSaveProfile = async (event) => {
     event.preventDefault();
-
-    setSaving(true);
     setMessage("");
     setError("");
 
-    try {
-      await axios.put(`${API_URL}/profile`, profile, {
-        headers: getHeaders(),
-      });
+    if (!profile.id) {
+      setError("Your profile could not be identified. Please sign in again.");
+      return;
+    }
 
-      localStorage.setItem("profile", JSON.stringify(profile));
+    if (!profile.firstName.trim() || !profile.lastName.trim()) {
+      setError("First name and last name are required.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const response = await axios.put(
+        `${API_URL}/users/${profile.id}`,
+        {
+          firstName: profile.firstName.trim(),
+          lastName: profile.lastName.trim(),
+          email: profile.email.trim(),
+          phone: profile.phone.trim(),
+        },
+        { headers: getHeaders() }
+      );
+
+      const updatedUser =
+        response.data?.data || response.data?.user || response.data;
+
+      setProfile((current) => ({
+        ...current,
+        firstName: updatedUser?.firstName ?? current.firstName,
+        lastName: updatedUser?.lastName ?? current.lastName,
+        email: updatedUser?.email ?? current.email,
+        phone: updatedUser?.phone ?? current.phone,
+      }));
 
       setMessage("Your profile has been updated successfully.");
-    } catch (err) {
-      console.error("Error updating profile:", err);
-
-      localStorage.setItem("profile", JSON.stringify(profile));
-
+    } catch (requestError) {
       setError(
-        err.response?.data?.message ||
-          "Profile saved locally. The server update will be available when the profile API is connected.",
+        requestError.response?.data?.message ||
+          "Unable to save your profile. Your changes have not been saved."
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const handlePasswordChange = (event) => {
-    const { name, value } = event.target;
-
-    setPasswordForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
-
-    setMessage("");
-    setError("");
-  };
-
-  const handleChangePassword = async (event) => {
-    event.preventDefault();
-
-    setMessage("");
-    setError("");
-
-    if (
-      !passwordForm.currentPassword ||
-      !passwordForm.newPassword ||
-      !passwordForm.confirmPassword
-    ) {
-      setError("Please complete all password fields.");
-      return;
-    }
-
-    if (passwordForm.newPassword.length < 8) {
-      setError("Your new password must contain at least 8 characters.");
-      return;
-    }
-
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setError("The new passwords do not match.");
-      return;
-    }
-
-    try {
-      setChangingPassword(true);
-
-      await axios.put(
-        `${API_URL}/profile/password`,
-        {
-          currentPassword: passwordForm.currentPassword,
-          newPassword: passwordForm.newPassword,
-        },
-        {
-          headers: getHeaders(),
-        },
-      );
-
-      setPasswordForm({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-
-      setMessage("Your password has been changed successfully.");
-    } catch (err) {
-      console.error("Error changing password:", err);
-
-      setError(
-        err.response?.data?.message || "Unable to change your password.",
-      );
-    } finally {
-      setChangingPassword(false);
-    }
-  };
-
   const getInitials = () => {
-    const first = profile.firstName?.charAt(0) || "";
-    const last = profile.lastName?.charAt(0) || "";
-
-    const initials = `${first}${last}`.trim();
-
-    return initials ? initials.toUpperCase() : "U";
+    const initials = `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`;
+    return initials.trim() ? initials.toUpperCase() : "U";
   };
+
+  const roleLabel = profile.role
+    ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1)
+    : "Account";
 
   if (loading) {
     return (
@@ -224,61 +158,50 @@ function Profile() {
 
   return (
     <div className="profile-page">
-      {/* PAGE HEADER */}
       <div className="profile-page-header">
         <div>
           <h1>Profile</h1>
-
-          <p>Manage your personal information and account preferences.</p>
+          <p>Manage your personal information and account details.</p>
         </div>
       </div>
 
-      {/* PROFILE HERO */}
       <div className="profile-hero">
         <div className="profile-avatar">{getInitials()}</div>
-
         <div className="profile-hero-info">
           <h2>
             {profile.firstName || profile.lastName
               ? `${profile.firstName} ${profile.lastName}`.trim()
               : "Your Name"}
           </h2>
-
-          <p>{profile.email || "Add your email address"}</p>
-
-          <span>Property Manager</span>
+          <p>{profile.email}</p>
+          <span>{roleLabel}</span>
         </div>
-
         <div className="profile-status">
           <span className="status-dot"></span>
-          Active Account
+          Account
         </div>
       </div>
 
-      {/* SUCCESS MESSAGE */}
       {message && (
-        <div className="profile-success">
+        <div className="profile-success" role="status">
           <span>✓</span>
           {message}
         </div>
       )}
 
-      {/* ERROR MESSAGE */}
       {error && (
-        <div className="profile-error">
+        <div className="profile-error" role="alert">
           <span>!</span>
           {error}
         </div>
       )}
 
       <div className="profile-layout">
-        {/* PERSONAL INFORMATION */}
         <section className="profile-card">
           <div className="card-header">
             <div>
               <h2>Personal Information</h2>
-
-              <p>Keep your account details up to date.</p>
+              <p>Update the details associated with your RentDocs account.</p>
             </div>
           </div>
 
@@ -291,7 +214,9 @@ function Profile() {
                   name="firstName"
                   value={profile.firstName}
                   onChange={handleChange}
-                  placeholder="Enter first name"
+                  maxLength={100}
+                  autoComplete="given-name"
+                  required
                 />
               </label>
 
@@ -302,7 +227,9 @@ function Profile() {
                   name="lastName"
                   value={profile.lastName}
                   onChange={handleChange}
-                  placeholder="Enter last name"
+                  maxLength={100}
+                  autoComplete="family-name"
+                  required
                 />
               </label>
 
@@ -313,7 +240,8 @@ function Profile() {
                   name="email"
                   value={profile.email}
                   onChange={handleChange}
-                  placeholder="Enter email address"
+                  autoComplete="email"
+                  required
                 />
               </label>
 
@@ -324,70 +252,8 @@ function Profile() {
                   name="phone"
                   value={profile.phone}
                   onChange={handleChange}
-                  placeholder="Enter phone number"
-                />
-              </label>
-
-              <label>
-                Country
-                <input
-                  type="text"
-                  name="country"
-                  value={profile.country}
-                  onChange={handleChange}
-                  placeholder="Enter your country"
-                />
-              </label>
-
-              <label>
-                Currency
-                <select
-                  name="currency"
-                  value={profile.currency}
-                  onChange={handleChange}
-                >
-                  <option value="">Select currency</option>
-
-                  <option value="USD">USD — US Dollar</option>
-
-                  <option value="GBP">GBP — British Pound</option>
-
-                  <option value="EUR">EUR — Euro</option>
-
-                  <option value="NGN">NGN — Nigerian Naira</option>
-
-                  <option value="CAD">CAD — Canadian Dollar</option>
-
-                  <option value="AUD">AUD — Australian Dollar</option>
-
-                  <option value="NZD">NZD — New Zealand Dollar</option>
-
-                  <option value="ZAR">ZAR — South African Rand</option>
-
-                  <option value="KES">KES — Kenyan Shilling</option>
-
-                  <option value="GHS">GHS — Ghanaian Cedi</option>
-
-                  <option value="INR">INR — Indian Rupee</option>
-
-                  <option value="JPY">JPY — Japanese Yen</option>
-
-                  <option value="CNY">CNY — Chinese Yuan</option>
-
-                  <option value="CHF">CHF — Swiss Franc</option>
-
-                  <option value="AED">AED — UAE Dirham</option>
-                </select>
-              </label>
-
-              <label className="full-width">
-                About You
-                <textarea
-                  name="bio"
-                  value={profile.bio}
-                  onChange={handleChange}
-                  rows="4"
-                  placeholder="Tell us a little about yourself..."
+                  maxLength={30}
+                  autoComplete="tel"
                 />
               </label>
             </div>
@@ -396,7 +262,7 @@ function Profile() {
               <button
                 type="submit"
                 className="primary-button"
-                disabled={saving}
+                disabled={saving || !profile.id}
               >
                 {saving ? "Saving..." : "Save Changes"}
               </button>
@@ -404,107 +270,46 @@ function Profile() {
           </form>
         </section>
 
-        {/* ACCOUNT INFORMATION */}
         <section className="profile-card">
           <div className="card-header">
             <div>
               <h2>Account Information</h2>
-
-              <p>Information about your property management account.</p>
+              <p>Your current RentDocs account details.</p>
             </div>
           </div>
 
           <div className="account-information">
             <div className="account-row">
               <span>Account Type</span>
-
-              <strong>Property Manager</strong>
+              <strong>{roleLabel}</strong>
             </div>
-
             <div className="account-row">
-              <span>Account Status</span>
-
-              <strong className="active-text">Active</strong>
+              <span>Account ID</span>
+              <strong>{profile.id ?? "Unavailable"}</strong>
             </div>
-
             <div className="account-row">
-              <span>Properties</span>
-
-              <strong>Managed Properties</strong>
-            </div>
-
-            <div className="account-row">
-              <span>Default Currency</span>
-
-              <strong>{profile.currency || "Not selected"}</strong>
+              <span>Email</span>
+              <strong>{profile.email || "Not available"}</strong>
             </div>
           </div>
         </section>
 
-        {/* SECURITY */}
         <section className="profile-card security-card">
           <div className="card-header">
             <div>
-              <h2>Security</h2>
-
-              <p>Change your password to keep your account secure.</p>
+              <h2>Password and Security</h2>
+              <p>Use the password reset process to change a forgotten or existing password.</p>
             </div>
           </div>
-
-          <form onSubmit={handleChangePassword}>
-            <div className="profile-form-grid">
-              <label className="full-width">
-                Current Password
-                <input
-                  type="password"
-                  name="currentPassword"
-                  value={passwordForm.currentPassword}
-                  onChange={handlePasswordChange}
-                  placeholder="Enter current password"
-                />
-              </label>
-
-              <label>
-                New Password
-                <input
-                  type="password"
-                  name="newPassword"
-                  value={passwordForm.newPassword}
-                  onChange={handlePasswordChange}
-                  placeholder="Minimum 8 characters"
-                />
-              </label>
-
-              <label>
-                Confirm New Password
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={passwordForm.confirmPassword}
-                  onChange={handlePasswordChange}
-                  placeholder="Repeat new password"
-                />
-              </label>
-            </div>
-
-            <div className="security-note">
-              <span>i</span>
-
-              <p>
-                Use a strong password that you do not use for another account.
-              </p>
-            </div>
-
-            <div className="form-actions">
-              <button
-                type="submit"
-                className="primary-button"
-                disabled={changingPassword}
-              >
-                {changingPassword ? "Updating..." : "Change Password"}
-              </button>
-            </div>
-          </form>
+          <p>
+            For security, password changes are not submitted from this profile
+            form. Use the Forgot Password option on the RentDocs sign-in page.
+          </p>
+          <div className="form-actions">
+            <a className="primary-button" href="/forgot-password">
+              Reset Password
+            </a>
+          </div>
         </section>
       </div>
     </div>
