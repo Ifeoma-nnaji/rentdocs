@@ -93,6 +93,7 @@ const resetPasswordLimiter = createRateLimiter({
 });
 
 module.exports = {
+  createRateLimiter,
   loginLimiter,
   registrationLimiter,
   forgotPasswordLimiter,
