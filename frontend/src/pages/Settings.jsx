@@ -137,6 +137,34 @@ function Settings() {
     }
   };
 
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportData = async () => {
+    setError("");
+    setMessage("");
+    setExporting(true);
+    try {
+      const response = await axios.get(`${API_URL}/users/me/export`, {
+        headers: getAuthHeaders(),
+        responseType: "blob",
+      });
+      const blob = new Blob([response.data], { type: "application/json;charset=utf-8" });
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = `rentdocs-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(downloadUrl);
+      setMessage("Your account data export has been downloaded.");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to export your data. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const handleLogout = () => {
     [
       "token",
@@ -254,6 +282,15 @@ function Settings() {
           </div>
           <button type="button" className="security-button" onClick={handleLogout}>
             Log Out
+          </button>
+        </div>
+        <div className="security-action">
+          <div>
+            <strong>Download My Data</strong>
+            <span>Download a JSON copy of your account information and associated RentDocs records.</span>
+          </div>
+          <button type="button" className="security-button" onClick={handleExportData} disabled={exporting}>
+            {exporting ? "Preparing..." : "Download Data"}
           </button>
         </div>
         <div className="security-action">
