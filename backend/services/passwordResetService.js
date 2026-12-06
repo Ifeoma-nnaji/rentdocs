@@ -2,7 +2,7 @@
 
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
-const { User, PasswordResetToken } = require("../models");
+const { User, PasswordResetToken, sequelize } = require("../models");
 const AppError = require("../errors/AppError");
 const env = require("../config/env.config");
 const { sendPasswordResetEmail } = require("./emailService");
@@ -34,15 +34,21 @@ const requestPasswordReset = async (email) => {
     Date.now() + TOKEN_EXPIRY_MINUTES * 60 * 1000
   );
 
-  await PasswordResetToken.destroy({
-    where: { userId: user.id },
-  });
+  const resetToken = await sequelize.transaction(async (transaction) => {
+    await PasswordResetToken.destroy({
+      where: { userId: user.id },
+      transaction,
+    });
 
-  const resetToken = await PasswordResetToken.create({
-    userId: user.id,
-    tokenHash,
-    expiresAt,
-    usedAt: null,
+    return PasswordResetToken.create(
+      {
+        userId: user.id,
+        tokenHash,
+        expiresAt,
+        usedAt: null,
+      },
+      { transaction }
+    );
   });
 
   const resetUrl = new URL("/reset-password", `${env.frontendUrl}/`);
@@ -58,7 +64,6 @@ const requestPasswordReset = async (email) => {
       code: error.code,
       responseCode: error.responseCode,
       command: error.command,
-      message: error.message,
     });
 
     try {
@@ -80,38 +85,48 @@ const requestPasswordReset = async (email) => {
 
 const resetPassword = async ({ token, password }) => {
   const tokenHash = hashToken(token);
-
-  const resetRecord = await PasswordResetToken.findOne({
-    where: {
-      tokenHash,
-      usedAt: null,
-    },
-  });
-
-  if (!resetRecord || resetRecord.expiresAt <= new Date()) {
-    throw new AppError(
-      "This password reset link is invalid or has expired. Please request a new one.",
-      400
-    );
-  }
-
-  const user = await User.findByPk(resetRecord.userId);
-
-  if (!user) {
-    throw new AppError(
-      "This password reset link is invalid or has expired. Please request a new one.",
-      400
-    );
-  }
-
   const hashedPassword = await bcrypt.hash(password, 12);
 
-  await user.update({
-    password: hashedPassword,
-  });
+  await sequelize.transaction(async (transaction) => {
+    const resetRecord = await PasswordResetToken.findOne({
+      where: {
+        tokenHash,
+        usedAt: null,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
 
-  await PasswordResetToken.destroy({
-    where: { userId: user.id },
+    if (!resetRecord || resetRecord.expiresAt <= new Date()) {
+      throw new AppError(
+        "This password reset link is invalid or has expired. Please request a new one.",
+        400
+      );
+    }
+
+    const user = await User.findByPk(resetRecord.userId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!user) {
+      throw new AppError(
+        "This password reset link is invalid or has expired. Please request a new one.",
+        400
+      );
+    }
+
+    await user.update(
+      { password: hashedPassword },
+      { transaction }
+    );
+
+    // Delete every reset token for this account in the same transaction.
+    // Concurrent requests cannot successfully reuse the token.
+    await PasswordResetToken.destroy({
+      where: { userId: user.id },
+      transaction,
+    });
   });
 
   return {
