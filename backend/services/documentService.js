@@ -23,6 +23,47 @@ const ALLOWED_DOCUMENT_TYPES = [
   "other",
 ];
 
+const verifyDocumentFileSignature = async (file) => {
+  if (!file || !file.path) {
+    throw new AppError("The uploaded document could not be verified.", 400);
+  }
+
+  const handle = await fs.open(file.path, "r");
+
+  try {
+    const signature = Buffer.alloc(8);
+    const { bytesRead } = await handle.read(signature, 0, signature.length, 0);
+    const header = signature.subarray(0, bytesRead);
+
+    const extension = path.extname(file.originalname).toLowerCase();
+
+    if (extension === ".pdf") {
+      if (header.length < 5 || header.subarray(0, 5).toString("ascii") !== "%PDF-") {
+        throw new AppError("The uploaded file is not a valid PDF document.", 415);
+      }
+      return;
+    }
+
+    if (extension === ".docx") {
+      const isZipArchive =
+        header.length >= 4 &&
+        header[0] === 0x50 &&
+        header[1] === 0x4b &&
+        [0x03, 0x05, 0x07].includes(header[2]) &&
+        [0x04, 0x06, 0x08].includes(header[3]);
+
+      if (!isZipArchive) {
+        throw new AppError("The uploaded file is not a valid DOCX document.", 415);
+      }
+      return;
+    }
+
+    throw new AppError("Upload a PDF or DOCX file only.", 415);
+  } finally {
+    await handle.close();
+  }
+};
+
 const validateTenancyId = (value) => {
   if (value === undefined || value === null || value === "") {
     return null;
@@ -187,6 +228,8 @@ const uploadDocument = async (user, data, file) => {
   }
 
   try {
+    await verifyDocumentFileSignature(file);
+
     const tenancyId = validateTenancyId(data.tenancyId);
 
     const tenancy = await validateDocumentAccess(user, tenancyId);
