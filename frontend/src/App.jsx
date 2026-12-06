@@ -36,6 +36,7 @@ import Reports from "./pages/Reports";
 import Notifications from "./pages/Notifications";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
+import Privacy from "./pages/Privacy";
 
 import AdMobBanner from "./AdMobBanner";
 import "./App.css";
@@ -474,6 +475,7 @@ function DashboardRoutes() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/privacy" element={<Privacy />} />
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
