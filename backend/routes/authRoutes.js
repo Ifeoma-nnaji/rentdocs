@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -10,6 +9,13 @@ const {
   registerValidator,
   loginValidator,
 } = require("../validators/authValidator");
+
+const {
+  loginLimiter,
+  registrationLimiter,
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
+} = require("../middleware/authRateLimit");
 
 const { body } = require("express-validator");
 const validate = require("../middleware/validate");
@@ -39,6 +45,7 @@ const resetPasswordValidator = [
 
 router.post(
   "/register",
+  registrationLimiter,
   registerValidator,
   validate,
   authController.register
@@ -46,6 +53,7 @@ router.post(
 
 router.post(
   "/login",
+  loginLimiter,
   loginValidator,
   validate,
   authController.login
@@ -53,6 +61,7 @@ router.post(
 
 router.post(
   "/forgot-password",
+  forgotPasswordLimiter,
   forgotPasswordValidator,
   validate,
   authController.forgotPassword
@@ -60,6 +69,7 @@ router.post(
 
 router.post(
   "/reset-password",
+  resetPasswordLimiter,
   resetPasswordValidator,
   validate,
   authController.resetPassword
