@@ -19,7 +19,10 @@ const validate = require("../middleware/validate");
 router.use(authMiddleware);
 
 // Users can view their own profile.
-router.get("/me", userController.getMe);\n\n// Authenticated users can download their own account data.\nrouter.get("/me/export", userController.exportMyData);
+router.get("/me", userController.getMe);
+
+// Authenticated users can download their own account data.
+router.get("/me/export", userController.exportMyData);
 
 // Only admins can view another user's profile.
 router.get(
