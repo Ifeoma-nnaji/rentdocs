@@ -1,3 +1,4 @@
+
 "use strict";
 
 const express = require("express");
@@ -23,6 +24,7 @@ const app = express();
 const allowedOrigins = new Set(
   [
     "https://rentdocs-wq3n.vercel.app",
+    "https://rentdocs-wq3n-git-main-nnaji-ifeomas-projects.vercel.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     ...(env.frontendUrl ? [env.frontendUrl] : []),
