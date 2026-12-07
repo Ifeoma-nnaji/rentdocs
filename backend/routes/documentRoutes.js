@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -31,6 +30,14 @@ router.post(
 );
 
 router.get("/", documentController.getDocuments);
+
+// Download route must come before the general /:id route.
+router.get(
+  "/:id/download",
+  idValidator,
+  validate,
+  documentController.downloadDocument
+);
 
 router.get(
   "/:id",

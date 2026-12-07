@@ -221,9 +221,8 @@ function Documents() {
 
       const data = new FormData();
 
-      data.append("name", form.name.trim());
-      data.append("type", form.type);
-      data.append("description", form.description.trim());
+      data.append("title", form.name.trim());
+      data.append("documentType", form.type);
 
       if (form.propertyId) {
         data.append("propertyId", form.propertyId);
@@ -268,7 +267,7 @@ function Documents() {
           }),
         );
       } else {
-        const response = await axios.post(`${API_URL}/documents`, data, {
+        const response = await axios.post(`${API_URL}/documents/upload`, data, {
           headers: {
             ...getHeaders(),
             "Content-Type": "multipart/form-data",

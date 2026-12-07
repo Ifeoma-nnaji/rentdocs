@@ -33,6 +33,11 @@ const env = {
     from: process.env.MAIL_FROM,
   },
 
+  aws: {
+    region: process.env.AWS_REGION,
+    bucket: process.env.AWS_S3_BUCKET,
+  },
+
   frontendUrl: (
     process.env.FRONTEND_URL || "http://localhost:5173"
   ).replace(/\/+$/, ""),

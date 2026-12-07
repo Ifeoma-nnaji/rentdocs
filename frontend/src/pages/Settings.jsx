@@ -5,7 +5,7 @@ import "./Settings.css";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:4000/api"
-).replace(/\\/+$/, "");
+).replace(/\/+$/, "");
 
 const emptyProfile = {
   id: null,

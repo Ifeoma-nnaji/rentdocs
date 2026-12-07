@@ -1,6 +1,8 @@
 "use strict";
 
 const documentService = require("../services/documentService");
+const { getFile } = require("../services/s3StorageService");
+const { pipeline } = require("stream/promises");
 
 const createDocument = async (req, res, next) => {
   try {
@@ -66,6 +68,40 @@ const getDocument = async (req, res, next) => {
   }
 };
 
+const downloadDocument = async (req, res, next) => {
+  try {
+    const result = await documentService.getDocumentDownload(
+      req.user,
+      req.params.id
+    );
+
+    if (result.type === "s3") {
+      const object = await getFile(result.objectKey);
+      res.setHeader("Content-Type", object.ContentType || "application/octet-stream");
+      if (object.ContentLength !== undefined) {
+        res.setHeader("Content-Length", object.ContentLength);
+      }
+      const asciiFileName = result.safeFileName.replace(/[^\x20-\x7E]/g, "_");
+      const encodedFileName = encodeURIComponent(result.fileName).replace(/[!'()*]/g, (character) =>
+        `%${character.charCodeAt(0).toString(16).toUpperCase()}`
+      );
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${asciiFileName}"; filename*=UTF-8''${encodedFileName}`
+      );
+      await pipeline(object.Body, res);
+      return;
+    }
+
+    return res.download(result.path, result.fileName, (error) => {
+      if (error && !res.headersSent) next(error);
+    });
+  } catch (error) {
+    if (res.headersSent) return;
+    next(error);
+  }
+};
+
 const updateDocument = async (req, res, next) => {
   try {
     const document = await documentService.updateDocument(
@@ -105,6 +141,7 @@ module.exports = {
   uploadDocument,
   getDocuments,
   getDocument,
+  downloadDocument,
   updateDocument,
   deleteDocument,
 };

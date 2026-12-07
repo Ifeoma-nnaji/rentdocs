@@ -1,4 +1,5 @@
 
+
 "use strict";
 
 const fs = require("fs/promises");
@@ -17,11 +18,35 @@ const {
   extractDocumentText,
 } = require("./documentExtractionService");
 
+const {
+  uploadFile,
+  deleteFile,
+} = require("./s3StorageService");
+
 const ALLOWED_DOCUMENT_TYPES = [
   "tenancy_agreement",
   "employment_contract",
   "other",
 ];
+
+const S3_FILE_PREFIX = "s3:";
+
+const removeTemporaryFile = async (filePath) => {
+  if (!filePath) {
+    return;
+  }
+
+  try {
+    await fs.unlink(filePath);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      console.error(
+        "Could not remove temporary document upload:",
+        error.message
+      );
+    }
+  }
+};
 
 const verifyDocumentFileSignature = async (file) => {
   if (!file || !file.path) {
@@ -32,15 +57,27 @@ const verifyDocumentFileSignature = async (file) => {
 
   try {
     const signature = Buffer.alloc(8);
-    const { bytesRead } = await handle.read(signature, 0, signature.length, 0);
+    const { bytesRead } = await handle.read(
+      signature,
+      0,
+      signature.length,
+      0
+    );
     const header = signature.subarray(0, bytesRead);
 
     const extension = path.extname(file.originalname).toLowerCase();
 
     if (extension === ".pdf") {
-      if (header.length < 5 || header.subarray(0, 5).toString("ascii") !== "%PDF-") {
-        throw new AppError("The uploaded file is not a valid PDF document.", 415);
+      if (
+        header.length < 5 ||
+        header.subarray(0, 5).toString("ascii") !== "%PDF-"
+      ) {
+        throw new AppError(
+          "The uploaded file is not a valid PDF document.",
+          415
+        );
       }
+
       return;
     }
 
@@ -53,8 +90,12 @@ const verifyDocumentFileSignature = async (file) => {
         [0x04, 0x06, 0x08].includes(header[3]);
 
       if (!isZipArchive) {
-        throw new AppError("The uploaded file is not a valid DOCX document.", 415);
+        throw new AppError(
+          "The uploaded file is not a valid DOCX document.",
+          415
+        );
       }
+
       return;
     }
 
@@ -227,6 +268,8 @@ const uploadDocument = async (user, data, file) => {
     throw new AppError("Please select a PDF or DOCX file.", 400);
   }
 
+  let uploadedObjectKey = null;
+
   try {
     await verifyDocumentFileSignature(file);
 
@@ -240,6 +283,8 @@ const uploadDocument = async (user, data, file) => {
       throw new AppError("Invalid document type.", 400);
     }
 
+    // Extract text before removing the temporary uploaded file.
+    // This preserves the existing Agreement Analyzer functionality.
     const extractedText = await extractDocumentText(file.path);
 
     const title =
@@ -251,37 +296,46 @@ const uploadDocument = async (user, data, file) => {
       throw new AppError("Invalid document title.", 400);
     }
 
-    const relativeFilePath = path
-      .relative(path.join(__dirname, ".."), file.path)
-      .split(path.sep)
-      .join("/");
+    const documentOwnerId = tenancy ? tenancy.userId : user.id;
 
-    return await Document.create({
-      userId: tenancy ? tenancy.userId : user.id,
+    // Upload the original document to the private S3 bucket.
+    uploadedObjectKey = await uploadFile(file, documentOwnerId);
+
+    // Store the S3 key with a prefix so legacy local paths
+    // can still be identified and handled separately.
+    const document = await Document.create({
+      userId: documentOwnerId,
       tenancyId,
       title,
       documentType,
       fileName: file.originalname,
-      filePath: relativeFilePath,
+      filePath: `${S3_FILE_PREFIX}${uploadedObjectKey}`,
       fileUrl: null,
       fileType: file.mimetype,
       fileSize: file.size,
       extractedText,
       status: "completed",
     });
+
+    return document;
   } catch (error) {
-    try {
-      await fs.unlink(file.path);
-    } catch (cleanupError) {
-      if (cleanupError.code !== "ENOENT") {
+    // If S3 upload succeeded but the database operation failed,
+    // remove the S3 object to prevent an orphaned upload.
+    if (uploadedObjectKey) {
+      try {
+        await deleteFile(uploadedObjectKey);
+      } catch (cleanupError) {
         console.error(
-          "Could not remove failed document upload:",
+          "Could not remove S3 document after failed database save:",
           cleanupError.message
         );
       }
     }
 
     throw error;
+  } finally {
+    // Multer's temporary local copy is never kept permanently.
+    await removeTemporaryFile(file.path);
   }
 };
 
@@ -348,6 +402,64 @@ const getDocument = async (user, id) => {
   return getAccessibleDocument(user, id);
 };
 
+const getDocumentDownload = async (user, id) => {
+  // Check the user's permission before accessing the stored file.
+  const document = await getAccessibleDocument(user, id);
+
+  if (!document.filePath) {
+    throw new AppError("The document file could not be found.", 404);
+  }
+
+  // Documents stored in private Amazon S3.
+  if (document.filePath.startsWith("s3:")) {
+    const objectKey = document.filePath.slice(3);
+
+    if (!objectKey) {
+      throw new AppError("The document file could not be found.", 404);
+    }
+
+    const safeFileName = String(document.fileName || "document")
+      .replace(/[\\\r\n\"/]/g, "_")
+      .slice(0, 180) || "document";
+
+    return {
+      type: "s3",
+      objectKey,
+      fileName: document.fileName || "document",
+      safeFileName,
+    };
+  }
+
+  // Support older documents stored on the backend server.
+  const backendRoot = path.resolve(__dirname, "..");
+  const storedPath = path.resolve(backendRoot, document.filePath);
+  const uploadDirectory = path.resolve(
+    backendRoot,
+    "uploads",
+    "agreements"
+  );
+
+  if (!storedPath.startsWith(uploadDirectory + path.sep)) {
+    throw new AppError("The document file could not be found.", 404);
+  }
+
+  try {
+    await fs.access(storedPath);
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      throw new AppError("The document file could not be found.", 404);
+    }
+
+    throw error;
+  }
+
+  return {
+    type: "local",
+    path: storedPath,
+    fileName: document.fileName,
+  };
+};
+
 const updateDocument = async (user, id, data) => {
   const document = await getAccessibleDocument(user, id);
 
@@ -376,29 +488,40 @@ const updateDocument = async (user, id, data) => {
 const deleteDocument = async (user, id) => {
   const document = await getAccessibleDocument(user, id);
 
-  const storedPath = document.filePath
-    ? path.resolve(__dirname, "..", document.filePath)
-    : null;
+  if (document.filePath) {
+    // New S3-backed documents use the s3: prefix.
+    if (document.filePath.startsWith(S3_FILE_PREFIX)) {
+      const objectKey = document.filePath.slice(S3_FILE_PREFIX.length);
 
-  if (storedPath) {
-    const uploadDirectory = path.resolve(
-      __dirname,
-      "..",
-      "uploads",
-      "agreements"
-    );
+      await deleteFile(objectKey);
+    } else {
+      // Preserve support for older documents stored locally.
+      const storedPath = path.resolve(
+        __dirname,
+        "..",
+        document.filePath
+      );
 
-    if (storedPath.startsWith(uploadDirectory + path.sep)) {
-      try {
-        await fs.unlink(storedPath);
-      } catch (error) {
-        if (error.code !== "ENOENT") {
-          throw error;
+      const uploadDirectory = path.resolve(
+        __dirname,
+        "..",
+        "uploads",
+        "agreements"
+      );
+
+      if (storedPath.startsWith(uploadDirectory + path.sep)) {
+        try {
+          await fs.unlink(storedPath);
+        } catch (error) {
+          if (error.code !== "ENOENT") {
+            throw error;
+          }
         }
       }
     }
   }
 
+  // Only remove the database record after storage deletion succeeds.
   await document.destroy();
 
   return true;
@@ -409,7 +532,7 @@ module.exports = {
   uploadDocument,
   getDocuments,
   getDocument,
+  getDocumentDownload,
   updateDocument,
   deleteDocument,
 };
-
