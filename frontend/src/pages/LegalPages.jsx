@@ -44,8 +44,9 @@ export function Terms() {
   return (
     <LegalLayout title="Terms and Conditions">
       <p>These Terms and Conditions govern access to and use of RentDocs, an online property-management and document-management service. By creating an account or using RentDocs, you agree to these Terms.</p>
-      <Section title="1. The service and contact">
-        <p>RentDocs provides tools for managing property records, tenants, tenancies, rent and payment records, maintenance, documents and related administrative workflows. For account, service or legal enquiries, contact <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
+      <Section title="1. Who provides the service">
+        <p>RentDocs is the trading name under which an individual trader provides this online property-management and document-management service. In these Terms, “RentDocs”, “we”, “us” and “our” refer to the individual trader operating under the RentDocs trading name. RentDocs provides tools for managing property records, tenants, tenancies, rent and payment records, maintenance, documents and related administrative workflows.</p>
+        <p>For account, service or legal enquiries, contact <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
       </Section>
       <Section title="2. Accounts and eligibility">
         <p>You must provide accurate information, keep your login details confidential and notify us promptly if you suspect unauthorised access. You are responsible for activity carried out through your account, subject to rights and protections that cannot be excluded by law. You must be legally capable of entering into these Terms.</p>
