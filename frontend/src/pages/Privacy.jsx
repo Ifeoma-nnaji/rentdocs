@@ -21,9 +21,14 @@ function Privacy() {
       <section className="privacy-card">
         <h2>1. Who we are and how to contact us</h2>
         <p>
-          RentDocs is a property-management and document-management service.
-          For questions about this policy, your personal information or a
-          privacy request, contact the RentDocs support team at{" "}
+          RentDocs is the trading name under which an individual trader
+          provides this property-management and document-management service.
+          In this Privacy Policy, “RentDocs”, “we”, “us” and “our” refer to
+          that individual operator acting under the RentDocs trading name.
+          The operator is responsible for deciding how account, security and
+          service-operation information is used. For questions about this
+          policy, your personal information or a privacy request, contact
+          the RentDocs support team at{" "}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
         </p>
       </section>
