@@ -53,7 +53,7 @@ const register = async ({ firstName, lastName, email, password, phone }) => {
 const login = async ({ email, password }) => {
   const user = await User.findOne({ where: { email } });
 
-  if (!user) {
+  if (!user || user.isActive === false) {
     throw new AppError("Invalid email or password", 401);
   }
 

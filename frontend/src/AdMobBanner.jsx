@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
@@ -8,13 +9,14 @@ import {
   BannerAdPosition,
 } from "@capacitor-community/admob";
 
-const TEST_BANNER_IDS = {
-  android: "ca-app-pub-3940256099942544/6300978111",
-  ios: "ca-app-pub-3940256099942544/2934735716",
+const BANNER_AD_UNIT_IDS = {
+  android: "ca-app-pub-2141660421964002/8925242012",
 };
 
+// Ads are restricted to selected general-purpose screens.
+// No ads on payment, document, account, or privacy workflows.
 const AD_ROUTES = [
-  "/",
+  "/dashboard",
   "/properties",
   "/tenants",
   "/tenancies",
@@ -69,14 +71,19 @@ export default function AdMobBanner() {
           consentInfo = await AdMob.showConsentForm();
         }
 
-        if (cancelled || !consentInfo.canRequestAds) return;
+        if (cancelled) return;
+
+        if (!consentInfo.canRequestAds) {
+          await AdMob.hideBanner();
+          return;
+        }
 
         await initializeAdMob();
 
         if (cancelled) return;
 
         const platform = Capacitor.getPlatform();
-        const adId = TEST_BANNER_IDS[platform];
+        const adId = BANNER_AD_UNIT_IDS[platform];
 
         if (!adId) return;
 

@@ -1,4 +1,3 @@
-
 "use strict";
 
 const express = require("express");
@@ -8,6 +7,8 @@ const env = require("./config/env.config");
 
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const accountDeletionRoutes = require("./routes/accountDeletionRoutes");
+const dataRightsRoutes = require("./routes/dataRightsRoutes");
 const propertyRoutes = require("./routes/propertyRoutes");
 const tenantRoutes = require("./routes/tenantRoutes");
 const tenancyRoutes = require("./routes/tenancyRoutes");
@@ -28,7 +29,7 @@ const allowedOrigins = new Set(
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     ...(env.frontendUrl ? [env.frontendUrl] : []),
-  ].map((origin) => origin.replace(/\/+$/, "")),
+  ].map((origin) => origin.replace(/\/+$/, ""))
 );
 
 const corsOptions = {
@@ -62,6 +63,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/account-deletion", accountDeletionRoutes);
+app.use("/api/data-rights", dataRightsRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/tenants", tenantRoutes);
 app.use("/api/tenancies", tenancyRoutes);

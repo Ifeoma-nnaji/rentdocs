@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./Settings.css";
 
@@ -37,6 +37,7 @@ function Settings() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -137,8 +138,6 @@ function Settings() {
     }
   };
 
-  const [exporting, setExporting] = useState(false);
-
   const handleExportData = async () => {
     setError("");
     setMessage("");
@@ -148,18 +147,25 @@ function Settings() {
         headers: getAuthHeaders(),
         responseType: "blob",
       });
-      const blob = new Blob([response.data], { type: "application/json;charset=utf-8" });
+      const blob = new Blob([response.data], {
+        type: "application/json;charset=utf-8",
+      });
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `rentdocs-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `rentdocs-data-export-${new Date()
+        .toISOString()
+        .slice(0, 10)}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(downloadUrl);
       setMessage("Your account data export has been downloaded.");
     } catch (requestError) {
-      setError(requestError.response?.data?.message || "Unable to export your data. Please try again.");
+      setError(
+        requestError.response?.data?.message ||
+          "Unable to export your data. Please try again."
+      );
     } finally {
       setExporting(false);
     }
@@ -189,11 +195,15 @@ function Settings() {
         <div className="profile-top">
           <div className="profile-avatar">
             {profile.firstName || profile.lastName
-              ? `${profile.firstName.charAt(0)}${profile.lastName.charAt(0)}`.toUpperCase()
+              ? `${profile.firstName.charAt(0)}${profile.lastName
+                  .charAt(0)}`.toUpperCase()
               : "U"}
           </div>
           <div>
-            <h3>{`${profile.firstName} ${profile.lastName}`.trim() || "Your account"}</h3>
+            <h3>
+              {`${profile.firstName} ${profile.lastName}`.trim() ||
+                "Your account"}
+            </h3>
             <p>{profile.email}</p>
           </div>
         </div>
@@ -202,23 +212,55 @@ function Settings() {
           <div className="settings-form-grid">
             <label>
               First Name
-              <input name="firstName" value={profile.firstName} onChange={handleProfileChange} maxLength={100} autoComplete="given-name" required />
+              <input
+                name="firstName"
+                value={profile.firstName}
+                onChange={handleProfileChange}
+                maxLength={100}
+                autoComplete="given-name"
+                required
+              />
             </label>
             <label>
               Last Name
-              <input name="lastName" value={profile.lastName} onChange={handleProfileChange} maxLength={100} autoComplete="family-name" required />
+              <input
+                name="lastName"
+                value={profile.lastName}
+                onChange={handleProfileChange}
+                maxLength={100}
+                autoComplete="family-name"
+                required
+              />
             </label>
             <label>
               Email Address
-              <input type="email" name="email" value={profile.email} onChange={handleProfileChange} autoComplete="email" required />
+              <input
+                type="email"
+                name="email"
+                value={profile.email}
+                onChange={handleProfileChange}
+                autoComplete="email"
+                required
+              />
             </label>
             <label>
               Phone Number
-              <input type="tel" name="phone" value={profile.phone} onChange={handleProfileChange} maxLength={30} autoComplete="tel" />
+              <input
+                type="tel"
+                name="phone"
+                value={profile.phone}
+                onChange={handleProfileChange}
+                maxLength={30}
+                autoComplete="tel"
+              />
             </label>
           </div>
           <div className="settings-actions">
-            <button className="settings-save-button" type="submit" disabled={saving || loading || !profile.id}>
+            <button
+              className="settings-save-button"
+              type="submit"
+              disabled={saving || loading || !profile.id}
+            >
               {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
@@ -271,7 +313,11 @@ function Settings() {
             <strong>Change Password</strong>
             <span>Request a secure password-reset link by email.</span>
           </div>
-          <button type="button" className="security-button" onClick={() => navigate("/forgot-password")}>
+          <button
+            type="button"
+            className="security-button"
+            onClick={() => navigate("/forgot-password")}
+          >
             Reset Password
           </button>
         </div>
@@ -280,16 +326,28 @@ function Settings() {
             <strong>Log Out</strong>
             <span>Sign out of RentDocs on this device.</span>
           </div>
-          <button type="button" className="security-button" onClick={handleLogout}>
+          <button
+            type="button"
+            className="security-button"
+            onClick={handleLogout}
+          >
             Log Out
           </button>
         </div>
         <div className="security-action">
           <div>
             <strong>Download My Data</strong>
-            <span>Download a JSON copy of your account information and associated RentDocs records.</span>
+            <span>
+              Download a JSON copy of your account information and associated
+              RentDocs records.
+            </span>
           </div>
-          <button type="button" className="security-button" onClick={handleExportData} disabled={exporting}>
+          <button
+            type="button"
+            className="security-button"
+            onClick={handleExportData}
+            disabled={exporting}
+          >
             {exporting ? "Preparing..." : "Download Data"}
           </button>
         </div>
@@ -297,15 +355,89 @@ function Settings() {
           <div>
             <strong>Delete Account</strong>
             <span>
-              Account deletion is not enabled here because property, tenancy,
-              payment and document records may need retention or transfer.
-              Contact RentDocs support to submit a request.
+              Submit an account deletion request. You will need to verify your
+              email address. Your account will not be deleted automatically;
+              the request is reviewed because some property, tenancy, payment
+              and document records may need to be retained or transferred.
             </span>
           </div>
-          <a className="security-button danger" href="mailto:rentdocssupport@gmail.com?subject=RentDocs%20account%20deletion%20request">
-            Contact Support
-          </a>
+          <button
+            type="button"
+            className="security-button danger"
+            onClick={() => navigate("/delete-account")}
+          >
+            Request Account Deletion
+          </button>
         </div>
+      </div>
+    </section>
+  );
+
+  const renderLegalPrivacy = () => (
+    <section className="settings-card">
+      <div className="settings-card-header">
+        <h2>Legal &amp; Privacy</h2>
+        <p>Review RentDocs policies and manage your personal data requests.</p>
+      </div>
+      <div className="settings-card-body">
+        <div className="security-action">
+          <div>
+            <strong>Privacy Policy</strong>
+            <span>How RentDocs handles personal information and privacy requests.</span>
+          </div>
+          <Link className="security-button" to="/privacy">
+            View Policy
+          </Link>
+        </div>
+        <div className="security-action">
+          <div>
+            <strong>Terms and Conditions</strong>
+            <span>The terms that apply when using RentDocs.</span>
+          </div>
+          <Link className="security-button" to="/terms">
+            View Terms
+          </Link>
+        </div>
+        <div className="security-action">
+          <div>
+            <strong>Cookie and Device Storage Policy</strong>
+            <span>Information about browser storage and device technologies.</span>
+          </div>
+          <Link className="security-button" to="/cookie-policy">
+            View Policy
+          </Link>
+        </div>
+        <div className="security-action">
+          <div>
+            <strong>Data Rights and Requests</strong>
+            <span>How to request access, correction, a copy or deletion of data.</span>
+          </div>
+          <Link className="security-button" to="/data-rights">
+            View Policy
+          </Link>
+        </div>
+        <div className="security-action">
+          <div>
+            <strong>Data Security and Retention</strong>
+            <span>Information about safeguards and how long records may be kept.</span>
+          </div>
+          <Link className="security-button" to="/security-retention">
+            View Policy
+          </Link>
+        </div>
+        <div className="security-action">
+          <div>
+            <strong>Delete Account</strong>
+            <span>Start an account deletion request and verify your email.</span>
+          </div>
+          <Link className="security-button danger" to="/delete-account">
+            Request Deletion
+          </Link>
+        </div>
+        <p className="settings-legal-note">
+          These policy pages are drafts and require review against RentDocs'
+          actual operations before public launch.
+        </p>
       </div>
     </section>
   );
@@ -315,10 +447,15 @@ function Settings() {
     rent: renderRentPreferences,
     notifications: renderNotifications,
     security: renderSecurity,
+    legal: renderLegalPrivacy,
   };
 
   if (loading) {
-    return <div className="settings-page"><p>Loading your settings...</p></div>;
+    return (
+      <div className="settings-page">
+        <p>Loading your settings...</p>
+      </div>
+    );
   }
 
   return (
@@ -328,15 +465,64 @@ function Settings() {
         <p>Manage your RentDocs account and preferences.</p>
       </div>
 
-      {message && <div className="profile-success" role="status">{message}</div>}
-      {error && <div className="profile-error" role="alert">{error}</div>}
+      {message && (
+        <div className="profile-success" role="status">
+          {message}
+        </div>
+      )}
+      {error && (
+        <div className="profile-error" role="alert">
+          {error}
+        </div>
+      )}
 
       <div className="settings-layout">
         <aside className="settings-nav" aria-label="Settings sections">
-          <button type="button" className={`settings-nav-button ${activeSection === "profile" ? "active" : ""}`} onClick={() => setActiveSection("profile")}>👤 Profile</button>
-          <button type="button" className={`settings-nav-button ${activeSection === "rent" ? "active" : ""}`} onClick={() => setActiveSection("rent")}>💰 Rent Preferences</button>
-          <button type="button" className={`settings-nav-button ${activeSection === "notifications" ? "active" : ""}`} onClick={() => setActiveSection("notifications")}>🔔 Notifications</button>
-          <button type="button" className={`settings-nav-button ${activeSection === "security" ? "active" : ""}`} onClick={() => setActiveSection("security")}>🔐 Security</button>
+          <button
+            type="button"
+            className={`settings-nav-button ${
+              activeSection === "profile" ? "active" : ""
+            }`}
+            onClick={() => setActiveSection("profile")}
+          >
+            👤 Profile
+          </button>
+          <button
+            type="button"
+            className={`settings-nav-button ${
+              activeSection === "rent" ? "active" : ""
+            }`}
+            onClick={() => setActiveSection("rent")}
+          >
+            💰 Rent Preferences
+          </button>
+          <button
+            type="button"
+            className={`settings-nav-button ${
+              activeSection === "notifications" ? "active" : ""
+            }`}
+            onClick={() => setActiveSection("notifications")}
+          >
+            🔔 Notifications
+          </button>
+          <button
+            type="button"
+            className={`settings-nav-button ${
+              activeSection === "security" ? "active" : ""
+            }`}
+            onClick={() => setActiveSection("security")}
+          >
+            🔐 Security
+          </button>
+          <button
+            type="button"
+            className={`settings-nav-button ${
+              activeSection === "legal" ? "active" : ""
+            }`}
+            onClick={() => setActiveSection("legal")}
+          >
+            ⚖️ Legal &amp; Privacy
+          </button>
         </aside>
         <main className="settings-content">{content[activeSection]()}</main>
       </div>

@@ -39,6 +39,13 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: "This account has been deactivated. Please contact RentDocs support.",
+      });
+    }
+
     req.user = user;
 
     next();
