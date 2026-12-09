@@ -434,10 +434,6 @@ function Settings() {
             Request Deletion
           </Link>
         </div>
-        <p className="settings-legal-note">
-          These policy pages are drafts and require review against RentDocs'
-          actual operations before public launch.
-        </p>
       </div>
     </section>
   );
