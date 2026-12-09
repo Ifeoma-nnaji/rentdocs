@@ -1,0 +1,27 @@
+/* Data rights request pages */
+.data-rights-page { max-width: 980px; margin: 0 auto; padding: 12px 0 40px; color: #172b3a; }
+.data-rights-heading { margin-bottom: 24px; }
+.data-rights-heading h1 { margin: 4px 0 8px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+.data-rights-heading p { color: #647481; }
+.data-rights-heading a { display: inline-block; margin-top: 8px; color: #167c91; text-decoration: none; font-weight: 600; }
+.data-rights-eyebrow { color: #16869a !important; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.data-rights-panel { background: #fff; border: 1px solid #e2e9ed; border-radius: 12px; padding: 22px; margin: 18px 0; box-shadow: 0 3px 14px rgba(20, 45, 60, .04); }
+.data-rights-panel h2 { margin: 0 0 16px; font-size: 1.15rem; }
+.data-rights-page form { display: grid; gap: 10px; }
+.data-rights-page label { display: block; margin: 10px 0 4px; font-weight: 600; }
+.data-rights-page select, .data-rights-page textarea { width: 100%; box-sizing: border-box; border: 1px solid #cbd6dc; border-radius: 8px; padding: 11px 12px; background: #fff; color: #172b3a; font: inherit; }
+.data-rights-page textarea { resize: vertical; }
+.data-rights-page button { border: 0; border-radius: 8px; background: #167c91; color: white; padding: 11px 18px; font: inherit; font-weight: 700; cursor: pointer; justify-self: start; }
+.data-rights-page button:disabled { opacity: .55; cursor: not-allowed; }
+.data-rights-note, .data-rights-footnote { color: #687985; font-size: .88rem; line-height: 1.55; }
+.data-rights-list { display: grid; gap: 14px; }
+.data-rights-request { border: 1px solid #e5ecef; border-radius: 10px; padding: 16px; }
+.data-rights-request-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.data-rights-request-top h2 { margin: 0; }
+.data-rights-status { display: inline-block; border-radius: 20px; padding: 4px 10px; background: #edf3f5; color: #34515e; font-size: .78rem; text-transform: capitalize; white-space: nowrap; }
+.status-completed { background: #e7f5ec; color: #23653b; }
+.status-rejected { background: #faeaea; color: #8b3030; }
+.data-rights-response { margin-top: 14px; padding: 12px; border-left: 3px solid #16869a; background: #f3f8f9; }
+.data-rights-error { color: #a32929; background: #fff0f0; padding: 10px 12px; border-radius: 8px; }
+.data-rights-success { color: #21643b; background: #edf8f0; padding: 10px 12px; border-radius: 8px; }
+@media (max-width: 640px) { .data-rights-panel { padding: 16px; } }

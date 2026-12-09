@@ -1,0 +1,257 @@
+"use strict";
+
+const crypto = require("crypto");
+const { Op } = require("sequelize");
+
+const models = require("../models");
+const env = require("../config/env.config");
+const AppError = require("../errors/AppError");
+
+const {
+  sendAccountDeletionVerificationEmail,
+} = require("./emailService");
+
+const TOKEN_EXPIRY_MINUTES = 30;
+
+const hashToken = (token) =>
+  crypto.createHash("sha256").update(token).digest("hex");
+
+const requestAccountDeletion = async (email) => {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+
+  const genericResponse = {
+    message:
+      "If an account exists for that email address, we will send a verification link.",
+  };
+
+  const user = await models.User.findOne({
+    where: { email: normalizedEmail },
+  });
+
+  if (!user) {
+    return genericResponse;
+  }
+
+  await models.AccountDeletionToken.destroy({
+    where: {
+      userId: user.id,
+      usedAt: null,
+    },
+  });
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = hashToken(rawToken);
+
+  const expiresAt = new Date(
+    Date.now() + TOKEN_EXPIRY_MINUTES * 60 * 1000
+  );
+
+  const tokenRecord = await models.AccountDeletionToken.create({
+    userId: user.id,
+    tokenHash,
+    expiresAt,
+    usedAt: null,
+  });
+
+  const verificationUrl =
+    `${env.frontendUrl}/delete-account/verify?token=${encodeURIComponent(rawToken)}`;
+
+  try {
+    await sendAccountDeletionVerificationEmail({
+      email: user.email,
+      firstName: user.firstName,
+      verificationUrl,
+    });
+  } catch (error) {
+    await tokenRecord.destroy();
+
+    console.error(
+      "Account deletion verification email could not be sent:",
+      error.message
+    );
+
+    throw new AppError(
+      "We could not send the verification email right now. Please try again later.",
+      503
+    );
+  }
+
+  return genericResponse;
+};
+
+const verifyAccountDeletionRequest = async (rawToken) => {
+  if (
+    typeof rawToken !== "string" ||
+    !/^[a-f0-9]{64}$/i.test(rawToken)
+  ) {
+    throw new AppError(
+      "This verification link is invalid or has expired. Please request a new one.",
+      400
+    );
+  }
+
+  const tokenHash = hashToken(rawToken);
+
+  return models.sequelize.transaction(async (transaction) => {
+    const tokenRecord = await models.AccountDeletionToken.findOne({
+      where: {
+        tokenHash,
+        usedAt: null,
+        expiresAt: {
+          [Op.gt]: new Date(),
+        },
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!tokenRecord) {
+      throw new AppError(
+        "This verification link is invalid or has expired. Please request a new one.",
+        400
+      );
+    }
+
+    const user = await models.User.findByPk(tokenRecord.userId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!user) {
+      throw new AppError(
+        "This verification link is no longer valid. Please contact RentDocs support.",
+        400
+      );
+    }
+
+    const verifiedAt = new Date();
+
+    await models.AccountDeletionRequest.create(
+      {
+        userId: user.id,
+        email: user.email,
+        status: "pending_review",
+        verifiedAt,
+      },
+      { transaction }
+    );
+
+    tokenRecord.usedAt = verifiedAt;
+    await tokenRecord.save({ transaction });
+
+    return {
+      message:
+        "Your account deletion request has been verified and submitted for review. Your account has not been deleted.",
+    };
+  });
+};
+
+
+const listDeletionRequests = async (status) => {
+  const where = {};
+  if (status) where.status = status;
+
+  return models.AccountDeletionRequest.findAll({
+    where,
+    include: [{
+      model: models.User,
+      as: "user",
+      attributes: ["id", "firstName", "lastName", "email", "role"],
+      required: false,
+    }],
+    order: [["createdAt", "ASC"]],
+  });
+};
+
+const reviewDeletionRequest = async (requestId, decision) => {
+  if (!["approved", "rejected"].includes(decision)) {
+    throw new AppError("Decision must be approved or rejected.", 400);
+  }
+
+  return models.sequelize.transaction(async (transaction) => {
+    const request = await models.AccountDeletionRequest.findByPk(requestId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!request) {
+      throw new AppError("Account deletion request not found.", 404);
+    }
+
+    if (request.status !== "pending_review") {
+      throw new AppError(
+        "Only requests awaiting review can be approved or rejected.",
+        409
+      );
+    }
+
+    if (decision === "approved") {
+      const user = request.userId
+        ? await models.User.findByPk(request.userId, { transaction })
+        : null;
+
+      if (!user) {
+        throw new AppError(
+          "The account associated with this request could not be found. No deletion was performed.",
+          409
+        );
+      }
+    }
+
+    const reviewedAt = new Date();
+
+    if (decision === "approved") {
+      const user = await models.User.findByPk(request.userId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+
+      if (!user) {
+        throw new AppError(
+          "The account associated with this request could not be found. No changes were made.",
+          409
+        );
+      }
+
+      if (user.role === "admin") {
+        throw new AppError(
+          "Administrator accounts cannot be deactivated through this workflow. Review this request manually.",
+          409
+        );
+      }
+
+      // Disable access only. Do not destroy the user or any related records.
+      await user.update(
+        { isActive: false, deactivatedAt: reviewedAt },
+        { transaction }
+      );
+    }
+
+    await request.update({ status: decision, reviewedAt }, { transaction });
+
+    return models.AccountDeletionRequest.findByPk(request.id, {
+      transaction,
+      include: [{
+        model: models.User,
+        as: "user",
+        attributes: ["id", "firstName", "lastName", "email", "role"],
+        required: false,
+      }],
+    });
+  });
+};
+
+/*
+ * Approval disables login access only. It deliberately does not delete,
+ * anonymise, or modify the user's properties, tenants, tenancies, payments,
+ * documents, analyses, maintenance records, or assignments. A separate
+ * retention and erasure workflow is required before a request can be marked
+ * completed.
+ */
+
+module.exports = {
+  requestAccountDeletion,
+  verifyAccountDeletionRequest,
+  listDeletionRequests,
+  reviewDeletionRequest,
+};

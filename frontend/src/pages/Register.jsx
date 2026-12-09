@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -193,6 +194,14 @@ function Register() {
               : "Create account"}
           </button>
         </form>
+
+        <p className="register-legal">
+          By creating an account, you acknowledge that you have read
+          our{" "}
+          <Link to="/terms">Terms and Conditions</Link>
+          {" "}and{" "}
+          <Link to="/privacy">Privacy Policy</Link>.
+        </p>
 
         <div className="register-footer">
           <span>Already have an account?</span>
