@@ -24,6 +24,14 @@ const env = {
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   },
 
+  // Transactional email is sent through Sendliberty's HTTPS API.
+  // Keep these values on the backend only; never expose them to the frontend.
+  sendliberty: {
+    apiKey: process.env.SL_API_KEY,
+    from: process.env.SL_FROM,
+  },
+
+  // Retained temporarily for reference while the SMTP integration is retired.
   mail: {
     host: process.env.MAIL_HOST,
     port: Number(process.env.MAIL_PORT) || 587,
