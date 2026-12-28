@@ -37,6 +37,7 @@ import Notifications from "./pages/Notifications";
 import Settings from "./pages/Settings";
 import DataRightsRequests from "./pages/DataRightsRequests";
 import AdminDataRights from "./pages/AdminDataRights";
+import AdminAccountDeletion from "./pages/AdminAccountDeletion";
 import Profile from "./pages/Profile";
 import Privacy from "./pages/Privacy";
 
@@ -272,6 +273,14 @@ function SidebarContent({ onNavigate, mobile = false }) {
               onNavigate={onNavigate}
             >
               Data Rights Requests
+            </SidebarLink>
+
+            <SidebarLink
+              to="/admin/account-deletion"
+              icon="⌫"
+              onNavigate={onNavigate}
+            >
+              Account Deletion
             </SidebarLink>
           </SidebarSection>
         )}
@@ -605,6 +614,14 @@ function DashboardRoutes() {
           element={
             <AdminRoute>
               <AdminDataRights />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/account-deletion"
+          element={
+            <AdminRoute>
+              <AdminAccountDeletion />
             </AdminRoute>
           }
         />
