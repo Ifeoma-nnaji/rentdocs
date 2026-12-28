@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -15,6 +14,7 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [needsVerification, setNeedsVerification] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -28,14 +28,13 @@ function Login() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+    setNeedsVerification(false);
     setLoading(true);
 
     try {
       const response = await api.post("/auth/login", formData);
-
       const { token, user } = response.data.data;
 
-    
       localStorage.setItem("token", token);
       localStorage.setItem("rentdocs_token", token);
       localStorage.setItem("rentdocs_user", JSON.stringify(user));
@@ -44,6 +43,8 @@ function Login() {
     } catch (err) {
       console.error("Login failed:", err);
 
+      const verificationRequired = err.response?.status === 403;
+      setNeedsVerification(verificationRequired);
       setError(
         err.response?.data?.message ||
           "Unable to log in. Please check your email and password."
@@ -72,6 +73,16 @@ function Login() {
         {error && (
           <div className="login-error" role="alert">
             {error}
+            {needsVerification && (
+              <div style={{ marginTop: "8px" }}>
+                <Link
+                  to={`/verify-email?email=${encodeURIComponent(formData.email)}`}
+                  style={{ color: "inherit", fontWeight: 700 }}
+                >
+                  Resend verification email
+                </Link>
+              </div>
+            )}
           </div>
         )}
 

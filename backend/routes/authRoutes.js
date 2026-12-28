@@ -13,6 +13,8 @@ const {
 const {
   loginLimiter,
   registrationLimiter,
+  verifyEmailLimiter,
+  resendVerificationLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
 } = require("../middleware/authRateLimit");
@@ -20,12 +22,23 @@ const {
 const { body } = require("express-validator");
 const validate = require("../middleware/validate");
 
-const forgotPasswordValidator = [
+const emailValidator = [
   body("email")
     .trim()
+    .notEmpty()
+    .withMessage("Email is required")
     .isEmail()
     .withMessage("Please provide a valid email address")
     .normalizeEmail(),
+];
+
+const verifyEmailValidator = [
+  body("token")
+    .isString()
+    .withMessage("A valid verification token is required")
+    .trim()
+    .notEmpty()
+    .withMessage("A valid verification token is required"),
 ];
 
 const resetPasswordValidator = [
@@ -60,9 +73,25 @@ router.post(
 );
 
 router.post(
+  "/verify-email",
+  verifyEmailLimiter,
+  verifyEmailValidator,
+  validate,
+  authController.verifyEmail
+);
+
+router.post(
+  "/resend-verification",
+  resendVerificationLimiter,
+  emailValidator,
+  validate,
+  authController.resendVerification
+);
+
+router.post(
   "/forgot-password",
   forgotPasswordLimiter,
-  forgotPasswordValidator,
+  emailValidator,
   validate,
   authController.forgotPassword
 );

@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 
 const env = require("./config/env.config");
+const AppError = require("./errors/AppError");
 
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
@@ -22,25 +23,49 @@ const errorMiddleware = require("./errors/errorMiddleware");
 
 const app = express();
 
-const allowedOrigins = new Set(
-  [
-    "https://rentdocs-wq3n.vercel.app",
-    "https://rentdocs-liard.vercel.app",
-    "https://rentdocs-wq3n-git-main-nnaji-ifeomas-projects.vercel.app",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    ...(env.frontendUrl ? [env.frontendUrl] : []),
-  ].map((origin) => origin.replace(/\/+$/, ""))
-);
+// The production web origin comes only from FRONTEND_URL.
+// Capacitor's local WebView origins are explicitly allowed for the native app.
+// Local Vite origins are allowed only outside production.
+const allowedOrigins = new Set([
+  env.frontendUrl,
+  "capacitor://localhost",
+  "http://localhost",
+  "https://localhost",
+]);
+
+if (!env.isProduction) {
+  allowedOrigins.add("http://localhost:5173");
+  allowedOrigins.add("http://127.0.0.1:5173");
+}
+
+const normalizeOrigin = (origin) => {
+  // Custom Capacitor schemes are opaque origins to WHATWG URL.origin.
+  if (origin === "capacitor://localhost") {
+    return origin;
+  }
+
+  try {
+    return new URL(origin).origin;
+  } catch {
+    return null;
+  }
+};
 
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin.replace(/\/+$/, ""))) {
+    // Requests without an Origin header are server-to-server/native requests.
+    if (!origin) {
       return callback(null, true);
     }
 
-    console.error("Blocked CORS origin:", origin);
-    return callback(null, false);
+    const normalizedOrigin = normalizeOrigin(origin);
+
+    if (normalizedOrigin && allowedOrigins.has(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    console.warn("Rejected CORS origin:", origin);
+    return callback(new AppError("Origin is not allowed by CORS", 403));
   },
 
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -50,7 +75,6 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.options(/.*/, cors(corsOptions));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

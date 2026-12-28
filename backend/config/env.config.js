@@ -8,7 +8,45 @@ dotenv.config({
   path: path.resolve(__dirname, "../.env"),
 });
 
+const nodeEnv = process.env.NODE_ENV || "development";
+const isProduction = nodeEnv === "production";
+const configuredFrontendUrl = process.env.FRONTEND_URL;
+
+if (isProduction && !configuredFrontendUrl) {
+  throw new Error(
+    "FRONTEND_URL must be set to the canonical production website origin."
+  );
+}
+
+const frontendUrlValue =
+  configuredFrontendUrl || "http://localhost:5173";
+
+let frontendUrl;
+
+try {
+  const parsedFrontendUrl = new URL(frontendUrlValue);
+
+  if (
+    !["http:", "https:"].includes(parsedFrontendUrl.protocol) ||
+    parsedFrontendUrl.username ||
+    parsedFrontendUrl.password ||
+    parsedFrontendUrl.search ||
+    parsedFrontendUrl.hash ||
+    (parsedFrontendUrl.pathname !== "/" && parsedFrontendUrl.pathname !== "")
+  ) {
+    throw new Error("FRONTEND_URL must contain only an HTTP(S) origin.");
+  }
+
+  frontendUrl = parsedFrontendUrl.origin;
+} catch (error) {
+  throw new Error(
+    `Invalid FRONTEND_URL configuration: ${error.message}`
+  );
+}
+
 const env = {
+  nodeEnv,
+  isProduction,
   port: Number(process.env.PORT) || 4000,
 
   database: {
@@ -31,24 +69,13 @@ const env = {
     from: process.env.SL_FROM,
   },
 
-  // Retained temporarily for reference while the SMTP integration is retired.
-  mail: {
-    host: process.env.MAIL_HOST,
-    port: Number(process.env.MAIL_PORT) || 587,
-    secure: process.env.MAIL_SECURE === "true",
-    user: process.env.MAIL_USER,
-    password: process.env.MAIL_PASSWORD,
-    from: process.env.MAIL_FROM,
-  },
-
   aws: {
     region: process.env.AWS_REGION,
     bucket: process.env.AWS_S3_BUCKET,
   },
 
-  frontendUrl: (
-    process.env.FRONTEND_URL || "http://localhost:5173"
-  ).replace(/\/+$/, ""),
+  // One canonical frontend origin is used for CORS and email links.
+  frontendUrl,
 };
 
 module.exports = env;

@@ -16,6 +16,7 @@ import { Capacitor } from "@capacitor/core";
 import Welcome from "./pages/Welcome";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import VerifyEmail from "./pages/VerifyEmail";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
@@ -160,157 +161,77 @@ function SidebarContent({ onNavigate, mobile = false }) {
 
       <nav className="sidebar-nav">
         <SidebarSection title="WORKSPACE">
-          <SidebarLink
-            to="/dashboard"
-            icon="⌂"
-            end
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/dashboard" icon="⌂" end onNavigate={onNavigate}>
             Dashboard
           </SidebarLink>
         </SidebarSection>
 
         <SidebarSection title="PROPERTY MANAGEMENT">
-          <SidebarLink
-            to="/properties"
-            icon="▣"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/properties" icon="▣" onNavigate={onNavigate}>
             Properties
           </SidebarLink>
-
-          <SidebarLink
-            to="/tenants"
-            icon="♙"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/tenants" icon="♙" onNavigate={onNavigate}>
             Tenants
           </SidebarLink>
-
-          <SidebarLink
-            to="/tenancies"
-            icon="▤"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/tenancies" icon="▤" onNavigate={onNavigate}>
             Tenancies
           </SidebarLink>
-
-          <SidebarLink
-            to="/maintenance"
-            icon="⚒"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/maintenance" icon="⚒" onNavigate={onNavigate}>
             Maintenance
           </SidebarLink>
         </SidebarSection>
 
         <SidebarSection title="FINANCE">
-          <SidebarLink
-            to="/payments"
-            icon="₤"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/payments" icon="₤" onNavigate={onNavigate}>
             Payments
           </SidebarLink>
-
-          <SidebarLink
-            to="/rent-expiry"
-            icon="◷"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/rent-expiry" icon="◷" onNavigate={onNavigate}>
             Rent Expiry
           </SidebarLink>
-
-          <SidebarLink
-            to="/expenses"
-            icon="◉"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/expenses" icon="◉" onNavigate={onNavigate}>
             Expenses
           </SidebarLink>
-
-          <SidebarLink
-            to="/reports"
-            icon="▥"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/reports" icon="▥" onNavigate={onNavigate}>
             Reports
           </SidebarLink>
         </SidebarSection>
 
         <SidebarSection title="DOCUMENTS & TOOLS">
-          <SidebarLink
-            to="/documents"
-            icon="▧"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/documents" icon="▧" onNavigate={onNavigate}>
             Documents
           </SidebarLink>
-
-          <SidebarLink
-            to="/agreement-analyzer"
-            icon="✦"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/agreement-analyzer" icon="✦" onNavigate={onNavigate}>
             Agreement Analyzer
           </SidebarLink>
-
-          <SidebarLink
-            to="/notices"
-            icon="⚑"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/notices" icon="⚑" onNavigate={onNavigate}>
             Notices
           </SidebarLink>
         </SidebarSection>
 
         {getStoredUser()?.role === "admin" && (
           <SidebarSection title="ADMINISTRATION">
-            <SidebarLink
-              to="/admin/data-rights"
-              icon="⚑"
-              onNavigate={onNavigate}
-            >
+            <SidebarLink to="/admin/data-rights" icon="⚑" onNavigate={onNavigate}>
               Data Rights Requests
             </SidebarLink>
           </SidebarSection>
         )}
 
         <SidebarSection title="ACCOUNT">
-          <SidebarLink
-            to="/notifications"
-            icon="♢"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/notifications" icon="♢" onNavigate={onNavigate}>
             Notifications
           </SidebarLink>
-
-          <SidebarLink
-            to="/settings"
-            icon="⚙"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/settings" icon="⚙" onNavigate={onNavigate}>
             Settings
           </SidebarLink>
-
-          <SidebarLink
-            to="/profile"
-            icon="●"
-            onNavigate={onNavigate}
-          >
+          <SidebarLink to="/profile" icon="●" onNavigate={onNavigate}>
             Profile
           </SidebarLink>
         </SidebarSection>
       </nav>
 
       <div className="sidebar-footer">
-        <NavLink
-          to="/profile"
-          className="sidebar-user"
-          onClick={onNavigate}
-        >
+        <NavLink to="/profile" className="sidebar-user" onClick={onNavigate}>
           <div className="sidebar-user-avatar">U</div>
-
           <div className="sidebar-user-info">
             <strong>User</strong>
             <span>Property Manager</span>
@@ -335,17 +256,11 @@ function Layout({ children }) {
 
   const isNativeApp = Capacitor.isNativePlatform();
   const hasBannerSpace = AD_ROUTES.includes(pathname);
-
   const isDetailPage =
     /^\/(properties|tenants)\/[^/]+$/.test(pathname);
 
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-  };
-
-  const openMenu = () => {
-    setIsMenuOpen(true);
-  };
+  const closeMenu = () => setIsMenuOpen(false);
+  const openMenu = () => setIsMenuOpen(true);
 
   useEffect(() => {
     closeMenu();
@@ -359,28 +274,25 @@ function Layout({ children }) {
 
     async function registerBackButton() {
       try {
-        const handle = await CapacitorApp.addListener(
-          "backButton",
-          () => {
-            if (menuOpenRef.current) {
-              setIsMenuOpen(false);
-              return;
-            }
-
-            const current = currentPath.current;
-
-            if (current === "/dashboard") {
-              CapacitorApp.exitApp();
-              return;
-            }
-
-            if (window.history.state?.idx > 0) {
-              navigate(-1);
-            } else {
-              navigate("/dashboard", { replace: true });
-            }
+        const handle = await CapacitorApp.addListener("backButton", () => {
+          if (menuOpenRef.current) {
+            setIsMenuOpen(false);
+            return;
           }
-        );
+
+          const current = currentPath.current;
+
+          if (current === "/dashboard") {
+            CapacitorApp.exitApp();
+            return;
+          }
+
+          if (window.history.state?.idx > 0) {
+            navigate(-1);
+          } else {
+            navigate("/dashboard", { replace: true });
+          }
+        });
 
         if (cancelled) {
           handle.remove();
@@ -416,12 +328,10 @@ function Layout({ children }) {
     <div className={`app-shell ${isNativeApp ? "native-mobile" : ""}`}>
       <AdMobBanner />
 
-      {/* DESKTOP SIDEBAR */}
       <aside className="sidebar desktop-sidebar">
         <SidebarContent />
       </aside>
 
-      {/* MOBILE SIDEBAR OVERLAY */}
       {isMenuOpen && (
         <button
           type="button"
@@ -431,17 +341,13 @@ function Layout({ children }) {
         />
       )}
 
-      {/* MOBILE SLIDE-OUT SIDEBAR */}
       <aside
-        className={`sidebar mobile-drawer ${
-          isMenuOpen ? "mobile-drawer-open" : ""
-        }`}
+        className={`sidebar mobile-drawer ${isMenuOpen ? "mobile-drawer-open" : ""}`}
         aria-hidden={!isMenuOpen}
       >
         <SidebarContent onNavigate={closeMenu} mobile />
       </aside>
 
-      {/* MAIN CONTENT */}
       <div className="main-area">
         <header className="topbar">
           <button
@@ -483,7 +389,6 @@ function Layout({ children }) {
 
             <NavLink to="/profile" className="topbar-profile">
               <div className="topbar-avatar">U</div>
-
               <div>
                 <strong>User</strong>
                 <span>Property Manager</span>
@@ -503,11 +408,8 @@ function Layout({ children }) {
           {children}
         </main>
 
-        {/* MOBILE BOTTOM NAVIGATION */}
         <nav
-          className={`mobile-bottom-nav ${
-            hasBannerSpace ? "has-ad-space" : ""
-          }`}
+          className={`mobile-bottom-nav ${hasBannerSpace ? "has-ad-space" : ""}`}
         >
           <NavLink
             to="/dashboard"
@@ -570,31 +472,18 @@ function DashboardRoutes() {
     <Layout>
       <Routes>
         <Route path="/dashboard" element={<Dashboard />} />
-
-        <Route
-          path="/"
-          element={<Navigate to="/dashboard" replace />}
-        />
-
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/properties" element={<Properties />} />
         <Route path="/properties/:id" element={<PropertyDetails />} />
-
         <Route path="/tenants" element={<Tenants />} />
         <Route path="/tenants/:id" element={<TenantDetails />} />
-
         <Route path="/tenancies" element={<Tenancies />} />
         <Route path="/payments" element={<Payments />} />
         <Route path="/rent-expiry" element={<RentExpiry />} />
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/maintenance" element={<Maintenance />} />
-
         <Route path="/documents" element={<Documents />} />
-
-        <Route
-          path="/agreement-analyzer"
-          element={<AgreementAnalyzer />}
-        />
-
+        <Route path="/agreement-analyzer" element={<AgreementAnalyzer />} />
         <Route path="/notices" element={<Notices />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/notifications" element={<Notifications />} />
@@ -609,11 +498,7 @@ function DashboardRoutes() {
           }
         />
         <Route path="/profile" element={<Profile />} />
-
-        <Route
-          path="*"
-          element={<Navigate to="/dashboard" replace />}
-        />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Layout>
   );
@@ -623,8 +508,6 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* PUBLIC APPLICATION PAGES */}
-
         <Route
           path="/"
           element={
@@ -652,54 +535,17 @@ function App() {
           }
         />
 
-        <Route
-          path="/forgot-password"
-          element={<ForgotPassword />}
-        />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
-        <Route
-          path="/reset-password"
-          element={<ResetPassword />}
-        />
-
-        {/* PUBLIC LEGAL AND ACCOUNT-DELETION PAGES */}
-
-        <Route
-          path="/privacy"
-          element={<Privacy />}
-        />
-
-        <Route
-          path="/terms"
-          element={<Terms />}
-        />
-
-        <Route
-          path="/cookie-policy"
-          element={<CookiePolicy />}
-        />
-
-        <Route
-          path="/data-rights"
-          element={<DataRights />}
-        />
-
-        <Route
-          path="/security-retention"
-          element={<SecurityRetention />}
-        />
-
-        <Route
-          path="/delete-account"
-          element={<DeleteAccount />}
-        />
-
-        <Route
-          path="/delete-account/verify"
-          element={<DeleteAccount />}
-        />
-
-        {/* PROTECTED APPLICATION PAGES */}
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/cookie-policy" element={<CookiePolicy />} />
+        <Route path="/data-rights" element={<DataRights />} />
+        <Route path="/security-retention" element={<SecurityRetention />} />
+        <Route path="/delete-account" element={<DeleteAccount />} />
+        <Route path="/delete-account/verify" element={<DeleteAccount />} />
 
         <Route
           path="/*"

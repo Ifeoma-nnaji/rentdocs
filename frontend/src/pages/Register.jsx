@@ -1,10 +1,7 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 import "./Register.css";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
 
 function Register() {
   const navigate = useNavigate();
@@ -36,24 +33,30 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        `${API_URL}/auth/register`,
-        formData
+      const response = await api.post("/auth/register", formData);
+      const registeredEmail = response.data?.data?.email || formData.email;
+
+      // Registration no longer creates an authenticated session.
+      // The user must verify the email address before signing in.
+      localStorage.removeItem("rentdocs_token");
+      localStorage.removeItem("token");
+      localStorage.removeItem("rentdocs_user");
+
+      navigate(
+        `/verify-email?email=${encodeURIComponent(registeredEmail)}`,
+        {
+          state: {
+            emailSent: response.data?.data?.emailSent !== false,
+          },
+        }
       );
-
-      const { token, user } = response.data.data;
-
-      localStorage.setItem("rentdocs_token", token);
-      localStorage.setItem("rentdocs_user", JSON.stringify(user));
-
-      navigate("/");
     } catch (err) {
       console.error("Registration failed:", err);
 
       const validationErrors = err.response?.data?.errors;
 
       if (Array.isArray(validationErrors) && validationErrors.length > 0) {
-        setError(validationErrors[0].msg);
+        setError(validationErrors[0].msg || validationErrors[0].message);
       } else {
         setError(
           err.response?.data?.message ||
@@ -68,10 +71,8 @@ function Register() {
   return (
     <div className="register-page">
       <div className="register-card">
-
         <div className="register-brand">
           <div className="register-logo">R</div>
-
           <div>
             <h1>RentDocs</h1>
             <p>Property Management</p>
@@ -87,22 +88,15 @@ function Register() {
         </div>
 
         {error && (
-          <div className="register-error">
+          <div className="register-error" role="alert">
             {error}
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit}
-          className="register-form"
-        >
+        <form onSubmit={handleSubmit} className="register-form">
           <div className="register-row">
-
             <div className="register-field">
-              <label htmlFor="firstName">
-                First name
-              </label>
-
+              <label htmlFor="firstName">First name</label>
               <input
                 id="firstName"
                 name="firstName"
@@ -116,10 +110,7 @@ function Register() {
             </div>
 
             <div className="register-field">
-              <label htmlFor="lastName">
-                Last name
-              </label>
-
+              <label htmlFor="lastName">Last name</label>
               <input
                 id="lastName"
                 name="lastName"
@@ -131,14 +122,10 @@ function Register() {
                 required
               />
             </div>
-
           </div>
 
           <div className="register-field">
-            <label htmlFor="email">
-              Email address
-            </label>
-
+            <label htmlFor="email">Email address</label>
             <input
               id="email"
               name="email"
@@ -152,10 +139,7 @@ function Register() {
           </div>
 
           <div className="register-field">
-            <label htmlFor="phone">
-              Phone number
-            </label>
-
+            <label htmlFor="phone">Phone number</label>
             <input
               id="phone"
               name="phone"
@@ -168,10 +152,7 @@ function Register() {
           </div>
 
           <div className="register-field">
-            <label htmlFor="password">
-              Password
-            </label>
-
+            <label htmlFor="password">Password</label>
             <input
               id="password"
               name="password"
@@ -180,6 +161,7 @@ function Register() {
               onChange={handleChange}
               placeholder="Create a password"
               autoComplete="new-password"
+              minLength={8}
               required
             />
           </div>
@@ -189,9 +171,7 @@ function Register() {
             className="register-button"
             disabled={loading}
           >
-            {loading
-              ? "Creating account..."
-              : "Create account"}
+            {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
 
@@ -205,12 +185,8 @@ function Register() {
 
         <div className="register-footer">
           <span>Already have an account?</span>
-
-          <Link to="/login">
-            Sign in
-          </Link>
+          <Link to="/login">Sign in</Link>
         </div>
-
       </div>
     </div>
   );

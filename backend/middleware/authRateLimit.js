@@ -20,7 +20,6 @@ const createRateLimiter = ({
   return (req, res, next) => {
     const now = Date.now();
 
-    // Remove expired entries and keep memory bounded.
     for (const [key, entry] of windows) {
       if (entry.resetAt <= now) windows.delete(key);
     }
@@ -80,6 +79,18 @@ const registrationLimiter = createRateLimiter({
   message: "Too many registration attempts. Please try again later.",
 });
 
+const verifyEmailLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many verification attempts. Please request a new link later.",
+});
+
+const resendVerificationLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: "Too many verification emails requested. Please try again later.",
+});
+
 const forgotPasswordLimiter = createRateLimiter({
   windowMs: 60 * 60 * 1000,
   max: 5,
@@ -96,6 +107,8 @@ module.exports = {
   createRateLimiter,
   loginLimiter,
   registrationLimiter,
+  verifyEmailLimiter,
+  resendVerificationLimiter,
   forgotPasswordLimiter,
   resetPasswordLimiter,
 };

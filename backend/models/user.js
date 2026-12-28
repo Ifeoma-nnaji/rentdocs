@@ -13,6 +13,10 @@ module.exports = (sequelize, DataTypes) => {
       User.hasMany(models.Analysis, { foreignKey: "userId", as: "analyses" });
       User.hasMany(models.PropertyAssignment, { foreignKey: "userId", as: "receivedPropertyAssignments" });
       User.hasMany(models.PropertyAssignment, { foreignKey: "assignedByUserId", as: "madePropertyAssignments" });
+      User.hasOne(models.EmailVerificationToken, {
+        foreignKey: "userId",
+        as: "emailVerificationToken",
+      });
     }
   }
 
@@ -33,6 +37,11 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.ENUM("user", "landlord", "agent", "staff", "admin"),
         allowNull: false,
         defaultValue: "landlord",
+      },
+      emailVerifiedAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+        defaultValue: null,
       },
       isActive: {
         type: DataTypes.BOOLEAN,

@@ -4,6 +4,7 @@ const models = require("../models");
 const { User } = models;
 const AppError = require("../errors/AppError");
 const { Op } = require("sequelize");
+const emailVerificationService = require("./emailVerificationService");
 
 const getMe = async (userId) => {
   const user = await User.findByPk(userId, {
@@ -31,14 +32,44 @@ const updateUser = async (userId, id, data) => {
   const user = await User.findByPk(id);
   if (!user) throw new AppError("User not found", 404);
 
-  const allowedFields = ["firstName", "lastName", "email", "phone"];
   const updates = {};
-
-  for (const field of allowedFields) {
+  for (const field of ["firstName", "lastName", "phone"]) {
     if (data[field] !== undefined) updates[field] = data[field];
   }
 
+  let emailChanged = false;
+
+  if (data.email !== undefined) {
+    const normalizedEmail = String(data.email).trim().toLowerCase();
+
+    if (normalizedEmail !== user.email.toLowerCase()) {
+      const existingUser = await User.findOne({
+        where: { email: normalizedEmail },
+      });
+
+      if (existingUser && Number(existingUser.id) !== Number(user.id)) {
+        throw new AppError("Email is already registered", 409);
+      }
+
+      updates.email = normalizedEmail;
+      updates.emailVerifiedAt = null;
+      emailChanged = true;
+    }
+  }
+
   await user.update(updates);
+
+  if (emailChanged) {
+    try {
+      await emailVerificationService.sendVerificationEmail(user);
+    } catch (error) {
+      console.error("RentDocs profile email verification failed:", {
+        code: error.code,
+        status: error.status,
+      });
+    }
+  }
+
   return getMe(userId);
 };
 

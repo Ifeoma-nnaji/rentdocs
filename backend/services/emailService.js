@@ -102,8 +102,6 @@ const sendWithSendliberty = async ({ to, subject, text, html }) => {
   try {
     return await makeRequest();
   } catch (error) {
-    // Sendliberty asks clients to respect Retry-After when Gmail/API limits
-    // are reached. Retry once only; never retry other provider errors.
     if (error.status !== 429) {
       throw error;
     }
@@ -195,7 +193,51 @@ const sendAccountDeletionVerificationEmail = async ({
   });
 };
 
+const sendEmailVerificationEmail = async ({
+  email,
+  firstName,
+  verificationUrl,
+}) => {
+  const safeFirstName = escapeHtml(firstName || "there");
+  const safeVerificationUrl = escapeHtml(verificationUrl);
+
+  return sendWithSendliberty({
+    to: email,
+    subject: "Verify your email address for RentDocs",
+    text: [
+      `Hello ${firstName || "there"},`,
+      "",
+      "Thank you for creating a RentDocs account.",
+      "Please verify your email address by opening the link below:",
+      verificationUrl,
+      "",
+      "This link expires in 24 hours and can only be used once.",
+      "If you did not create a RentDocs account, you can ignore this email.",
+      "",
+      "RentDocs Support",
+    ].join("\n"),
+    html: `
+      <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#222;line-height:1.65">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;background:#6d4aff;color:#fff;border-radius:12px;font-size:22px;font-weight:700">R</div>
+        <h2 style="margin:22px 0 10px">Verify your email address</h2>
+        <p>Hello ${safeFirstName},</p>
+        <p>Thank you for creating a RentDocs account. Please confirm that this is your email address to finish setting up your account.</p>
+        <p style="margin:26px 0">
+          <a href="${safeVerificationUrl}"
+             style="display:inline-block;padding:13px 22px;background:#6d4aff;color:#fff;text-decoration:none;border-radius:8px;font-weight:700">
+            Verify email address
+          </a>
+        </p>
+        <p>This link expires in 24 hours and can only be used once.</p>
+        <p>If you did not create a RentDocs account, you can safely ignore this email.</p>
+        <p style="margin-top:28px;color:#777;font-size:13px">RentDocs Support</p>
+      </div>
+    `,
+  });
+};
+
 module.exports = {
   sendPasswordResetEmail,
   sendAccountDeletionVerificationEmail,
+  sendEmailVerificationEmail,
 };
