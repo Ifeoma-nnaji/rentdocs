@@ -60,4 +60,24 @@ router.patch(
   accountDeletionController.reviewDeletionRequest
 );
 
+router.post(
+  "/admin/:id/complete",
+  authMiddleware,
+  authorize("admin"),
+  [
+    param("id").isInt({ min: 1 }).withMessage("A valid request ID is required."),
+    body("retentionReason")
+      .isString()
+      .trim()
+      .isLength({ min: 20, max: 2000 })
+      .withMessage("A retention reason between 20 and 2,000 characters is required."),
+    body("retentionUntil")
+      .optional({ nullable: true, checkFalsy: true })
+      .isISO8601({ strict: true })
+      .withMessage("Retention end date must be a valid YYYY-MM-DD date."),
+  ],
+  validate,
+  accountDeletionController.completeDeletionRequest
+);
+
 module.exports = router;
