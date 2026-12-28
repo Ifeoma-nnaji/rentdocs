@@ -285,7 +285,7 @@ const completeDeletionRequest = async (requestId, retentionReason, retentionUnti
 
   let parsedRetentionUntil = null;
   if (retentionUntil !== undefined && retentionUntil !== null && retentionUntil !== "") {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(retentionUntil))) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(retentionUntil))) {
       throw new AppError("Retention end date must use YYYY-MM-DD format.", 400);
     }
 
