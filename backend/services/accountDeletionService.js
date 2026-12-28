@@ -226,14 +226,14 @@ const reviewDeletionRequest = async (requestId, decision) => {
       const activeTenancyCount = await models.Tenancy.count({
         where: {
           userId: user.id,
-          status: "active",
+          status: { [Op.in]: ["active", "pending"] },
         },
         transaction,
       });
 
       if (activeTenancyCount > 0) {
         throw new AppError(
-          `This account cannot be approved for deletion while it manages ${activeTenancyCount} active tenancy record(s). Transfer management or end the tenancy first. No account changes were made.`,
+          `This account cannot be approved for deletion while it manages ${activeTenancyCount} active or pending tenancy record(s). Transfer management or resolve the tenancy first. No account changes were made.`,
           409
         );
       }
@@ -350,7 +350,7 @@ const completeDeletionRequest = async (requestId, retentionReason, retentionUnti
       );
     }
 
-    const tombstoneEmail = `deleted-account-${user.id}@deleted.rentdocs.invalid`;
+    const tombstoneEmail = `deleted-account-${user.id}@deleted.rentdocs.example.com`;
     const randomPassword = crypto.randomBytes(48).toString("hex");
     const unusablePasswordHash = await bcrypt.hash(randomPassword, 12);
     const completedAt = new Date();
@@ -457,11 +457,9 @@ const completeDeletionRequest = async (requestId, retentionReason, retentionUnti
 };
 
 /*
- * Approval disables login access only. It deliberately does not delete,
- * anonymise, or modify the user's properties, tenants, tenancies, payments,
- * documents, analyses, maintenance records, or assignments. A separate
- * retention and erasure workflow is required before a request can be marked
- * completed.
+ * Approval disables login access only. Completion anonymises the login
+ * identity, removes AI analysis records, revokes property assignments, and
+ * records the reason and end date for retaining operational/legal records.
  */
 
 module.exports = {
