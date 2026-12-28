@@ -25,3 +25,6 @@
 .data-rights-error { color: #a32929; background: #fff0f0; padding: 10px 12px; border-radius: 8px; }
 .data-rights-success { color: #21643b; background: #edf8f0; padding: 10px 12px; border-radius: 8px; }
 @media (max-width: 640px) { .data-rights-panel { padding: 16px; } }
+
+.data-rights-page input[type="date"] { width: 100%; box-sizing: border-box; border: 1px solid #cbd6dc; border-radius: 8px; padding: 11px 12px; background: #fff; color: #172b3a; font: inherit; margin-bottom: 12px; }
+.data-rights-page button + button { margin-top: 0; }
