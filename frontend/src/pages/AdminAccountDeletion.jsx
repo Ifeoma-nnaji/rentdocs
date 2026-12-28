@@ -3,7 +3,7 @@ import axios from "axios";
 import { Link } from "react-router-dom";
 import "./DataRightsRequests.css";
 
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:4000/api").replace(/\\/+$/, "");
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:4000/api").replace(/\/+$/, "");
 const token = () =>
   localStorage.getItem("rentdocs_token") ||
   localStorage.getItem("token") ||
