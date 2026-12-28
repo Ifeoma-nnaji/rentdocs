@@ -355,7 +355,8 @@ const completeDeletionRequest = async (requestId, retentionReason, retentionUnti
     const unusablePasswordHash = await bcrypt.hash(randomPassword, 12);
     const completedAt = new Date();
 
-    // Revoke all access granted to or by the account before anonymising it.
+    // Revoke permissions held by the account being erased. Keep assignments
+    // it created for other staff so property operations can continue.
     if (models.PropertyAssignment) {
       await models.PropertyAssignment.update(
         {
@@ -369,12 +370,7 @@ const completeDeletionRequest = async (requestId, retentionReason, retentionUnti
           canManageMaintenance: false,
         },
         {
-          where: {
-            [Op.or]: [
-              { userId: user.id },
-              { assignedByUserId: user.id },
-            ],
-          },
+          where: { userId: user.id },
           transaction,
         }
       );
