@@ -56,6 +56,14 @@ module.exports = (sequelize, DataTypes) => {
         allowNull: true,
         defaultValue: null,
       },
+      retentionReason: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      retentionUntil: {
+        type: DataTypes.DATEONLY,
+        allowNull: true,
+      },
     },
     {
       sequelize,

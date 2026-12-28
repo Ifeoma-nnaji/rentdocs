@@ -45,9 +45,26 @@ const reviewDeletionRequest = async (req, res, next) => {
   }
 };
 
+const completeDeletionRequest = async (req, res, next) => {
+  try {
+    const result = await accountDeletionService.completeDeletionRequest(
+      req.params.id,
+      req.body.retentionReason,
+      req.body.retentionUntil
+    );
+    return res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
   requestDeletion,
   verifyDeletion,
   listDeletionRequests,
   reviewDeletionRequest,
+  completeDeletionRequest,
 };
