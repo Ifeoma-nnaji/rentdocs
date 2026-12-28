@@ -220,7 +220,25 @@ const reviewDeletionRequest = async (requestId, decision) => {
         );
       }
 
-      // Disable access only. Do not destroy the user or any related records.
+      // Active tenancies must be transferred or ended before account deletion
+      // can proceed. Never cascade-delete tenancy, tenant, or payment records.
+      const activeTenancyCount = await models.Tenancy.count({
+        where: {
+          userId: user.id,
+          status: "active",
+        },
+        transaction,
+      });
+
+      if (activeTenancyCount > 0) {
+        throw new AppError(
+          `This account cannot be approved for deletion while it manages ${activeTenancyCount} active tenancy record(s). Transfer management or end the tenancy first. No account changes were made.`,
+          409
+        );
+      }
+
+      // Disable access only at this stage. Permanent erasure is a separate,
+      // controlled operation so related records are not accidentally deleted.
       await user.update(
         { isActive: false, deactivatedAt: reviewedAt },
         { transaction }
