@@ -18,8 +18,8 @@ function Welcome() {
           <h1>Welcome to RentDocs</h1>
 
           <p>
-            Manage your properties, tenants, rent payments and
-            important documents — all in one place.
+            Manage your properties, tenants, rent payments and important
+            documents in one place.
           </p>
 
           <div className="welcome-actions">
