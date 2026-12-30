@@ -75,6 +75,25 @@ const AD_ROUTES = [
 
 const SEO_BASE_URL = "https://rentdocs-wq3n.vercel.app";
 
+const APP_LAYOUT_PATHS = [
+  "/dashboard",
+  "/properties",
+  "/tenants",
+  "/tenancies",
+  "/payments",
+  "/rent-expiry",
+  "/expenses",
+  "/maintenance",
+  "/documents",
+  "/agreement-analyzer",
+  "/notices",
+  "/reports",
+  "/notifications",
+  "/settings",
+  "/admin/data-rights",
+  "/profile",
+];
+
 const ROUTE_METADATA = {
   "/": {
     title: "RentDocs | Property Management Software",
@@ -113,6 +132,16 @@ function RouteMetadata() {
   const { pathname } = useLocation();
 
   useEffect(() => {
+    // Navigation is rendered only inside the signed-in app layout.
+    // Mark every other route explicitly so older WebViews do not rely on :has().
+    const hasAuthenticatedLayout = APP_LAYOUT_PATHS.some(
+      (route) => pathname === route || pathname.startsWith(`${route}/`)
+    );
+    document.body.classList.toggle(
+      "rentdocs-public-screen",
+      !hasAuthenticatedLayout
+    );
+
     const metadata = ROUTE_METADATA[pathname] || {
       title: pathname.startsWith("/login")
         ? "Sign in | RentDocs"
