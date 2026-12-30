@@ -1,9 +1,10 @@
 :root {
   --welcome-purple: #6334c8;
-  --welcome-purple-dark: #5427b5;
-  --welcome-ink: #25232d;
-  --welcome-muted: #6e6a76;
-  --welcome-paper: #faf9f7;
+  --welcome-purple-dark: #5126ad;
+  --welcome-navy: #15243b;
+  --welcome-ink: #222633;
+  --welcome-muted: #606675;
+  --welcome-paper: #fbfaf8;
 }
 
 .welcome-page,
@@ -15,11 +16,23 @@
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  display: flex;
-  justify-content: center;
   overflow-x: hidden;
-  background: #f2f0f6;
+  overflow-y: auto;
   color: var(--welcome-ink);
+  background-color: #15243b;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(11, 19, 34, 0.32) 0%,
+      rgba(11, 19, 34, 0.08) 30%,
+      rgba(11, 19, 34, 0.16) 58%,
+      rgba(8, 15, 29, 0.66) 100%
+    ),
+    url("https://images.pexels.com/photos/34964854/pexels-photo-34964854.jpeg?cs=srgb&dl=pexels-abdallah-rawashdeh-473908218-34964854.jpg&fm=jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
 }
 
 .welcome-shell {
@@ -29,21 +42,29 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 34px 34px 30px;
-  background: var(--welcome-paper);
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + 22px)
+    22px
+    calc(env(safe-area-inset-bottom, 0px) + 20px);
 }
 
 .welcome-header {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
 }
 
 .welcome-brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
 }
 
 .welcome-logo {
@@ -53,35 +74,49 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--welcome-purple);
   color: #ffffff;
   font-size: 22px;
   font-weight: 800;
   line-height: 1;
+  box-shadow: 0 5px 16px rgba(17, 10, 39, 0.2);
 }
 
 .welcome-brand-name {
-  color: var(--welcome-ink);
   font-size: 22px;
   font-weight: 800;
-  letter-spacing: -0.7px;
+  letter-spacing: -0.65px;
   line-height: 1;
 }
 
-.welcome-content {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  padding-top: clamp(66px, 10vh, 112px);
+.welcome-header-label {
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1.05px;
+  text-align: right;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.welcome-panel {
+  width: 100%;
+  margin-top: clamp(42px, 6.5vh, 70px);
+  padding: 27px 25px 25px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  border-radius: 20px;
+  background: rgba(250, 249, 247, 0.94);
+  box-shadow: 0 16px 44px rgba(7, 13, 27, 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .welcome-eyebrow {
   margin: 0;
   color: var(--welcome-purple);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 1.65px;
+  letter-spacing: 1.4px;
   line-height: 1.5;
 }
 
@@ -89,90 +124,76 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 21px 0 0;
-  font-size: clamp(38px, 8.2vw, 55px);
-  font-weight: 800;
-  letter-spacing: -2.2px;
-  line-height: 1.04;
+  margin: 17px 0 0;
+  font-size: clamp(36px, 8vw, 48px);
+  font-weight: 850;
+  letter-spacing: -1.9px;
+  line-height: 1.03;
 }
 
 .welcome-title-dark {
-  color: var(--welcome-ink);
+  color: var(--welcome-navy);
 }
 
-.welcome-title-purple {
+.welcome-title-accent {
   color: var(--welcome-purple);
-}
-
-.welcome-accent-line {
-  width: 88px;
-  height: 3px;
-  flex: 0 0 3px;
-  display: block;
-  margin: 34px 0 25px;
-  border-radius: 2px;
-  background: var(--welcome-purple);
 }
 
 .welcome-description {
   max-width: 440px;
-  margin: 0;
+  margin: 18px 0 0;
   color: var(--welcome-muted);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.65;
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.62;
 }
 
 .welcome-features {
-  width: 100%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  margin: clamp(48px, 7vh, 76px) 0 0;
-  padding: 0;
+  margin: 23px 0 0;
+  padding: 13px 0;
+  border-top: 1px solid #e8e3ef;
+  border-bottom: 1px solid #e8e3ef;
   list-style: none;
 }
 
 .welcome-features li {
   min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 0 9px;
-  color: var(--welcome-ink);
-  font-size: 13px;
+  padding: 0 6px;
+  color: #514b60;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.35;
   text-align: center;
 }
 
 .welcome-features li + li {
-  border-left: 1px solid #d8ccef;
+  border-left: 1px solid #d8cde9;
 }
 
 .welcome-actions {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  margin-top: clamp(58px, 9vh, 92px);
+  gap: 11px;
+  margin-top: 23px;
 }
 
 .welcome-signin,
 .welcome-signup {
   width: 100%;
-  min-height: 58px;
+  min-height: 54px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 15px 20px;
+  gap: 12px;
+  padding: 14px 18px;
   border: 1px solid var(--welcome-purple);
-  border-radius: 8px;
-  font-size: 16px;
+  border-radius: 9px;
+  font-size: 15px;
   font-weight: 750;
   line-height: 1.2;
-  text-align: center;
   text-decoration: none;
   transition:
     background-color 160ms ease,
@@ -185,7 +206,7 @@
 .welcome-signin {
   background: var(--welcome-purple);
   color: #ffffff;
-  box-shadow: 0 5px 12px rgba(99, 52, 200, 0.14);
+  box-shadow: 0 5px 13px rgba(99, 52, 200, 0.19);
 }
 
 .welcome-signin:hover,
@@ -195,13 +216,19 @@
 }
 
 .welcome-signup {
-  background: transparent;
+  background: rgba(255, 255, 255, 0.76);
   color: var(--welcome-purple);
 }
 
 .welcome-signup:hover,
 .welcome-signup:focus-visible {
-  background: #f2edfc;
+  background: #f1ebfc;
+}
+
+.welcome-button-arrow {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
 }
 
 .welcome-signin:active,
@@ -211,148 +238,118 @@
 
 .welcome-signin:focus-visible,
 .welcome-signup:focus-visible {
-  outline: 3px solid rgba(99, 52, 200, 0.25);
+  outline: 3px solid rgba(99, 52, 200, 0.24);
   outline-offset: 3px;
 }
 
 .welcome-footer {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 9px;
   margin: auto 0 0;
-  padding-top: clamp(48px, 7vh, 72px);
-  color: #898591;
+  padding-top: clamp(35px, 6vh, 58px);
+  color: #ffffff;
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 650;
   line-height: 1.5;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.48);
 }
 
-/* Phone layout: fill the complete app viewport and respect system safe areas. */
+.welcome-footer-mark {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: none;
+}
+
+/* Mobile layout: keep the room visible behind the panel and respect system bars. */
 @media (max-width: 700px) {
-  .welcome-page {
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: block;
-    background: var(--welcome-paper);
-  }
-
   .welcome-shell {
-    width: 100%;
-    max-width: none;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding:
-      calc(env(safe-area-inset-top, 0px) + 30px)
-      clamp(24px, 6vw, 52px)
-      calc(env(safe-area-inset-bottom, 0px) + 25px);
+    padding-left: clamp(18px, 5.5vw, 25px);
+    padding-right: clamp(18px, 5.5vw, 25px);
   }
 
-  .welcome-logo {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
+  .welcome-header {
+    min-height: 42px;
   }
 
-  .welcome-brand-name {
-    font-size: 22px;
+  .welcome-header-label {
+    font-size: 8px;
+    letter-spacing: 0.8px;
   }
 
-  .welcome-content {
-    padding-top: clamp(72px, 10.5vh, 112px);
-  }
-
-  .welcome-eyebrow {
-    font-size: 10px;
-    letter-spacing: 1.45px;
+  .welcome-panel {
+    margin-top: clamp(42px, 6vh, 60px);
+    padding: 26px 23px 23px;
+    border-radius: 18px;
   }
 
   .welcome-title {
-    margin-top: 19px;
-    font-size: clamp(39px, 8.5vw, 58px);
-    letter-spacing: -1.9px;
-    line-height: 1.04;
-  }
-
-  .welcome-accent-line {
-    width: 88px;
-    margin-top: 32px;
-    margin-bottom: 24px;
+    font-size: clamp(36px, 9.3vw, 45px);
+    letter-spacing: -1.6px;
   }
 
   .welcome-description {
-    max-width: 440px;
-    font-size: 16px;
-    line-height: 1.65;
-  }
-
-  .welcome-features {
-    margin-top: clamp(48px, 7.5vh, 80px);
+    font-size: 14px;
+    line-height: 1.62;
   }
 
   .welcome-features li {
-    padding: 0 7px;
-    font-size: clamp(11px, 3.15vw, 14px);
+    font-size: clamp(10px, 2.8vw, 11px);
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .welcome-footer {
+    padding-top: 32px;
+    font-size: 11px;
+  }
+}
+
+/* Short phones: compress vertical gaps while keeping all actions visible. */
+@media (max-width: 700px) and (max-height: 740px) {
+  .welcome-panel {
+    margin-top: 30px;
+    padding-top: 22px;
+    padding-bottom: 20px;
+  }
+
+  .welcome-title {
+    margin-top: 13px;
+    font-size: clamp(34px, 8.5vw, 40px);
+  }
+
+  .welcome-description {
+    margin-top: 13px;
+  }
+
+  .welcome-features {
+    margin-top: 16px;
+    padding: 10px 0;
   }
 
   .welcome-actions {
-    margin-top: clamp(58px, 9vh, 96px);
-    gap: 13px;
+    margin-top: 17px;
+    gap: 9px;
   }
 
   .welcome-signin,
   .welcome-signup {
-    min-height: 58px;
-    font-size: 16px;
-    border-radius: 8px;
+    min-height: 50px;
   }
 
   .welcome-footer {
-    padding-top: clamp(48px, 7vh, 76px);
-    font-size: 12px;
-  }
-}
-
-/* Smaller or shorter phones: keep the complete flow comfortable and scrollable. */
-@media (max-width: 390px) {
-  .welcome-shell {
-    padding-left: 23px;
-    padding-right: 23px;
-  }
-
-  .welcome-title {
-    font-size: clamp(36px, 8.8vw, 42px);
-    letter-spacing: -1.5px;
-  }
-
-  .welcome-features li {
-    font-size: 11px;
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-}
-
-@media (max-width: 700px) and (max-height: 740px) {
-  .welcome-content {
-    padding-top: 54px;
-  }
-
-  .welcome-title {
-    margin-top: 15px;
-    font-size: clamp(35px, 8vw, 48px);
-  }
-
-  .welcome-accent-line {
-    margin-top: 24px;
-    margin-bottom: 18px;
-  }
-
-  .welcome-features {
-    margin-top: 36px;
-  }
-
-  .welcome-actions {
-    margin-top: 42px;
-  }
-
-  .welcome-footer {
-    padding-top: 34px;
+    padding-top: 22px;
   }
 }
 
