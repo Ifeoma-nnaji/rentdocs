@@ -1,10 +1,13 @@
 .welcome-page {
+  width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   padding: 24px;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at top right, #eee7ff 0, transparent 38%),
     #f7f6fb;
@@ -13,6 +16,7 @@
 .welcome-card {
   width: 100%;
   max-width: 480px;
+  margin: 0 auto;
   overflow: hidden;
   background: #ffffff;
   border: 1px solid #e9e6ef;
@@ -34,6 +38,7 @@
 .welcome-logo {
   width: 42px;
   height: 42px;
+  flex: 0 0 42px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -45,15 +50,17 @@
 }
 
 .welcome-content {
-  padding: 52px 32px 32px;
+  padding: 48px 32px 32px;
   text-align: center;
 }
 
 .welcome-eyebrow {
+  display: inline-block;
   color: #6d28d9;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
+  line-height: 1.5;
 }
 
 .welcome-content h1 {
@@ -69,14 +76,14 @@
   margin: 0 auto;
   color: #777181;
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 
 .welcome-actions {
   display: flex;
   flex-direction: column;
   gap: 13px;
-  margin-top: 35px;
+  margin-top: 32px;
 }
 
 .welcome-signin,
@@ -90,7 +97,10 @@
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  transition: 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .welcome-signin {
@@ -110,28 +120,107 @@
 
 .welcome-signup:hover {
   background: #f8f5ff;
+  border-color: #d8c9f1;
 }
 
 .welcome-footer {
-  margin-top: 34px;
+  margin-top: 30px;
   color: #9993a1;
   font-size: 11px;
+  line-height: 1.5;
 }
 
-@media (max-width: 480px) {
+/* Mobile: move the welcome card towards the top instead of centring it vertically. */
+@media (max-width: 700px) {
   .welcome-page {
-    padding: 16px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-items: flex-start;
+    justify-content: center;
+    padding:
+      max(22px, calc(env(safe-area-inset-top) + 14px))
+      16px
+      max(24px, calc(env(safe-area-inset-bottom) + 18px));
   }
 
   .welcome-card {
+    max-width: 440px;
     border-radius: 18px;
+    box-shadow: 0 12px 34px rgba(37, 33, 45, 0.07);
   }
 
   .welcome-brand {
-    padding: 21px;
+    gap: 10px;
+    padding: 19px 21px;
+    font-size: 18px;
+  }
+
+  .welcome-logo {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    border-radius: 11px;
   }
 
   .welcome-content {
-    padding: 42px 22px 27px;
+    padding: 34px 22px 25px;
+  }
+
+  .welcome-eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+
+  .welcome-content h1 {
+    margin: 15px 0 10px;
+    font-size: clamp(25px, 6.5vw, 31px);
+    line-height: 1.2;
+  }
+
+  .welcome-content > p {
+    max-width: 330px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .welcome-actions {
+    gap: 12px;
+    margin-top: 26px;
+  }
+
+  .welcome-signin,
+  .welcome-signup {
+    min-height: 50px;
+    font-size: 13px;
+  }
+
+  .welcome-footer {
+    margin-top: 25px;
+    font-size: 11px;
+  }
+}
+
+/* Short phone screens: reduce vertical spacing while keeping the whole card scrollable. */
+@media (max-width: 700px) and (max-height: 700px) {
+  .welcome-page {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+
+  .welcome-brand {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+
+  .welcome-content {
+    padding-top: 26px;
+    padding-bottom: 20px;
+  }
+
+  .welcome-actions {
+    margin-top: 20px;
+  }
+
+  .welcome-footer {
+    margin-top: 20px;
   }
 }
