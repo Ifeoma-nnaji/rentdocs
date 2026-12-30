@@ -4,38 +4,55 @@ import "./Welcome.css";
 function Welcome() {
   return (
     <main className="welcome-page">
-      <div className="welcome-card">
-        <div className="welcome-brand">
-          <div className="welcome-logo">R</div>
-          <span>RentDocs</span>
-        </div>
+      <div className="welcome-shell">
+        <header className="welcome-header">
+          <div className="welcome-brand" aria-label="RentDocs">
+            <span className="welcome-logo" aria-hidden="true">
+              R
+            </span>
+            <span className="welcome-brand-name">RentDocs</span>
+          </div>
+        </header>
 
-        <div className="welcome-content">
-          <span className="welcome-eyebrow">
-            PROPERTY MANAGEMENT, SIMPLIFIED
-          </span>
+        <section className="welcome-content" aria-labelledby="welcome-title">
+          <div className="welcome-intro">
+            <p className="welcome-eyebrow">
+              PROPERTY MANAGEMENT, MADE SIMPLE
+            </p>
 
-          <h1>Welcome to RentDocs</h1>
+            <h1 id="welcome-title" className="welcome-title">
+              <span className="welcome-title-dark">Your properties.</span>
+              <span className="welcome-title-purple">Under control.</span>
+            </h1>
 
-          <p>
-            Manage your properties, tenants, rent payments and important
-            documents in one place.
-          </p>
+            <span className="welcome-accent-line" aria-hidden="true" />
 
-          <div className="welcome-actions">
+            <p className="welcome-description">
+              Manage tenants, rent payments and important documents in one
+              organised place.
+            </p>
+          </div>
+
+          <ul className="welcome-features" aria-label="RentDocs features">
+            <li>Properties</li>
+            <li>Tenants</li>
+            <li>Rent &amp; documents</li>
+          </ul>
+
+          <nav className="welcome-actions" aria-label="Get started">
             <Link to="/login" className="welcome-signin">
-              Sign in to your account
+              Sign in
             </Link>
 
             <Link to="/register" className="welcome-signup">
               Create an account
             </Link>
-          </div>
+          </nav>
 
-          <div className="welcome-footer">
+          <p className="welcome-footer">
             Secure property management, made simpler.
-          </div>
-        </div>
+          </p>
+        </section>
       </div>
     </main>
   );
