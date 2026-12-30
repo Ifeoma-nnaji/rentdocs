@@ -318,3 +318,126 @@
   display: block;
   flex-shrink: 0;
 }
+
+/* RentDocs full-screen mobile sign-in layout */
+@media (max-width: 700px) {
+  .login-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+    background: #ffffff;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding:
+      max(28px, calc(env(safe-area-inset-top) + 18px))
+      24px
+      max(28px, calc(env(safe-area-inset-bottom) + 20px));
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+
+  .login-brand {
+    flex: 0 0 auto;
+    gap: 12px;
+    margin-bottom: clamp(38px, 7vh, 58px);
+  }
+
+  .login-logo {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+  }
+
+  .login-brand h1 {
+    font-size: 21px;
+  }
+
+  .login-brand p {
+    font-size: 11px;
+  }
+
+  .login-heading {
+    margin-bottom: 30px;
+  }
+
+  .login-heading h2 {
+    font-size: clamp(27px, 7vw, 31px);
+    line-height: 1.2;
+  }
+
+  .login-heading p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .login-form {
+    gap: 22px;
+  }
+
+  .login-field {
+    gap: 9px;
+  }
+
+  .login-field label,
+  .password-label-row label {
+    font-size: 13px;
+  }
+
+  .forgot-password-link {
+    font-size: 12px;
+  }
+
+  .login-field input {
+    min-height: 54px;
+    padding: 14px 15px;
+    font-size: 15px;
+    border-radius: 11px;
+  }
+
+  .password-input-wrapper input {
+    padding-right: 50px;
+  }
+
+  .password-toggle {
+    width: 36px;
+    height: 36px;
+    right: 9px;
+  }
+
+  .login-button {
+    min-height: 54px;
+    margin-top: 4px;
+    padding: 14px 16px;
+    border-radius: 11px;
+    font-size: 14px;
+  }
+
+  .login-footer {
+    flex-wrap: wrap;
+    margin-top: 28px;
+    font-size: 12px;
+  }
+
+  /* Public authentication pages must never show the signed-in app menu. */
+  body:has(.login-page) .mobile-menu-button,
+  body:has(.login-page) .mobile-drawer,
+  body:has(.login-page) .mobile-drawer-overlay {
+    display: none !important;
+  }
+}
