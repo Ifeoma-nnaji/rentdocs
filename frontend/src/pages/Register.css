@@ -191,3 +191,110 @@
     font-size: 24px;
   }
 }
+
+/* RentDocs full-screen mobile registration layout */
+@media (max-width: 700px) {
+  .register-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+    background: #ffffff;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  .register-card {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding:
+      max(26px, calc(env(safe-area-inset-top) + 18px))
+      24px
+      max(28px, calc(env(safe-area-inset-bottom) + 20px));
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+
+  .register-brand {
+    gap: 12px;
+    margin-bottom: 34px;
+  }
+
+  .register-logo {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+  }
+
+  .register-brand h1 {
+    font-size: 21px;
+  }
+
+  .register-brand p {
+    font-size: 11px;
+  }
+
+  .register-heading {
+    margin-bottom: 26px;
+  }
+
+  .register-heading h2 {
+    font-size: clamp(26px, 7vw, 30px);
+    line-height: 1.2;
+  }
+
+  .register-heading p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .register-form {
+    gap: 19px;
+  }
+
+  .register-row {
+    grid-template-columns: 1fr;
+    gap: 19px;
+  }
+
+  .register-field {
+    gap: 9px;
+  }
+
+  .register-field label {
+    font-size: 13px;
+  }
+
+  .register-field input {
+    min-height: 54px;
+    padding: 14px 15px;
+    border-radius: 11px;
+    font-size: 15px;
+  }
+
+  .register-button {
+    min-height: 54px;
+    padding: 14px 16px;
+    border-radius: 11px;
+    font-size: 14px;
+  }
+
+  .register-legal,
+  .register-footer {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  body:has(.register-page) .mobile-menu-button,
+  body:has(.register-page) .mobile-drawer,
+  body:has(.register-page) .mobile-drawer-overlay {
+    display: none !important;
+  }
+}
