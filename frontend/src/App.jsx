@@ -8,7 +8,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
@@ -131,9 +131,9 @@ const ROUTE_METADATA = {
 function RouteMetadata() {
   const { pathname } = useLocation();
 
-  useEffect(() => {
-    // Navigation is rendered only inside the signed-in app layout.
-    // Mark every other route explicitly so older WebViews do not rely on :has().
+  useLayoutEffect(() => {
+    // Apply this before paint so public screens never briefly show app navigation.
+    // Older Android WebViews do not need to support the CSS :has() selector.
     const hasAuthenticatedLayout = APP_LAYOUT_PATHS.some(
       (route) => pathname === route || pathname.startsWith(`${route}/`)
     );
