@@ -58,7 +58,7 @@ const SecurityRetention = lazy(() =>
   import("./pages/LegalPages").then((module) => ({ default: module.SecurityRetention }))
 );
 
-import AdMobBanner from "./AdMobBanner";
+const AdMobBanner = lazy(() => import("./AdMobBanner"));
 import "./App.css";
 
 const AD_ROUTES = [
