@@ -8,47 +8,55 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 
-import Welcome from "./pages/Welcome";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import VerifyEmail from "./pages/VerifyEmail";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
+// Load each screen only when its route is opened. This keeps the first
+// welcome/sign-in download smaller and prevents every dashboard page from
+// being downloaded before the user signs in.
+const Welcome = lazy(() => import("./pages/Welcome"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
-import Dashboard from "./pages/Dashboard";
-import Properties from "./pages/Properties";
-import PropertyDetails from "./pages/PropertyDetails";
-import Tenants from "./pages/Tenants";
-import TenantDetails from "./pages/TenantDetails";
-import Tenancies from "./pages/Tenancies";
-import Payments from "./pages/Payments";
-import RentExpiry from "./pages/RentExpiry";
-import Expenses from "./pages/Expenses";
-import Maintenance from "./pages/Maintenance";
-import Documents from "./pages/Documents";
-import AgreementAnalyzer from "./pages/AgreementAnalyzer";
-import Notices from "./pages/Notices";
-import Reports from "./pages/Reports";
-import Notifications from "./pages/Notifications";
-import Settings from "./pages/Settings";
-import DataRightsRequests from "./pages/DataRightsRequests";
-import AdminDataRights from "./pages/AdminDataRights";
-import Profile from "./pages/Profile";
-import Privacy from "./pages/Privacy";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Properties = lazy(() => import("./pages/Properties"));
+const PropertyDetails = lazy(() => import("./pages/PropertyDetails"));
+const Tenants = lazy(() => import("./pages/Tenants"));
+const TenantDetails = lazy(() => import("./pages/TenantDetails"));
+const Tenancies = lazy(() => import("./pages/Tenancies"));
+const Payments = lazy(() => import("./pages/Payments"));
+const RentExpiry = lazy(() => import("./pages/RentExpiry"));
+const Expenses = lazy(() => import("./pages/Expenses"));
+const Maintenance = lazy(() => import("./pages/Maintenance"));
+const Documents = lazy(() => import("./pages/Documents"));
+const AgreementAnalyzer = lazy(() => import("./pages/AgreementAnalyzer"));
+const Notices = lazy(() => import("./pages/Notices"));
+const Reports = lazy(() => import("./pages/Reports"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const Settings = lazy(() => import("./pages/Settings"));
+const DataRightsRequests = lazy(() => import("./pages/DataRightsRequests"));
+const AdminDataRights = lazy(() => import("./pages/AdminDataRights"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
 
-import {
-  Terms,
-  CookiePolicy,
-  DataRights,
-  SecurityRetention,
-} from "./pages/LegalPages";
-
-import DeleteAccount from "./pages/DeleteAccount";
+const Terms = lazy(() =>
+  import("./pages/LegalPages").then((module) => ({ default: module.Terms }))
+);
+const CookiePolicy = lazy(() =>
+  import("./pages/LegalPages").then((module) => ({ default: module.CookiePolicy }))
+);
+const DataRights = lazy(() =>
+  import("./pages/LegalPages").then((module) => ({ default: module.DataRights }))
+);
+const SecurityRetention = lazy(() =>
+  import("./pages/LegalPages").then((module) => ({ default: module.SecurityRetention }))
+);
 
 import AdMobBanner from "./AdMobBanner";
 import "./App.css";
@@ -63,6 +71,108 @@ const AD_ROUTES = [
   "/expenses",
   "/reports",
 ];
+
+
+const SEO_BASE_URL = "https://rentdocs-wq3n.vercel.app";
+
+const ROUTE_METADATA = {
+  "/": {
+    title: "RentDocs | Property Management Software",
+    description:
+      "Manage rental properties, tenants, rent payments and important documents in one place with RentDocs.",
+    indexable: true,
+  },
+  "/privacy": {
+    title: "Privacy Policy | RentDocs",
+    description: "Read how RentDocs handles account, property and tenant information and protects user privacy.",
+    indexable: true,
+  },
+  "/terms": {
+    title: "Terms and Conditions | RentDocs",
+    description: "Read the terms and conditions for using the RentDocs property management application.",
+    indexable: true,
+  },
+  "/cookie-policy": {
+    title: "Cookie Policy | RentDocs",
+    description: "Learn how RentDocs uses cookies and similar technologies on its website.",
+    indexable: true,
+  },
+  "/data-rights": {
+    title: "Data Rights | RentDocs",
+    description: "Learn how to exercise your data protection rights when using RentDocs.",
+    indexable: true,
+  },
+  "/security-retention": {
+    title: "Security and Data Retention | RentDocs",
+    description: "Learn about RentDocs security practices and data retention information.",
+    indexable: true,
+  },
+};
+
+function RouteMetadata() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const metadata = ROUTE_METADATA[pathname] || {
+      title: pathname.startsWith("/login")
+        ? "Sign in | RentDocs"
+        : pathname.startsWith("/register")
+          ? "Create an account | RentDocs"
+          : "RentDocs | Property Management",
+      description:
+        "RentDocs helps property managers organise properties, tenants, rent records and documents.",
+      indexable: false,
+    };
+
+    const setMeta = (attribute, key, value) => {
+      let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+      }
+      element.setAttribute("content", value);
+    };
+
+    document.title = metadata.title;
+    setMeta("name", "description", metadata.description);
+    setMeta(
+      "name",
+      "robots",
+      metadata.indexable
+        ? "index, follow, max-image-preview:large"
+        : "noindex, nofollow"
+    );
+    setMeta("property", "og:type", "website");
+    setMeta("property", "og:site_name", "RentDocs");
+    setMeta("property", "og:title", metadata.title);
+    setMeta("property", "og:description", metadata.description);
+    setMeta("name", "twitter:card", "summary");
+    setMeta("name", "twitter:title", metadata.title);
+    setMeta("name", "twitter:description", metadata.description);
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (metadata.indexable) {
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.setAttribute("rel", "canonical");
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute(
+        "href",
+        `${SEO_BASE_URL}${pathname === "/" ? "/" : pathname}`
+      );
+      setMeta("property", "og:url", canonical.href);
+    } else {
+      canonical?.remove();
+      document.head
+        .querySelector('meta[property="og:url"]')
+        ?.remove();
+    }
+  }, [pathname]);
+
+  return null;
+}
 
 function getAuthToken() {
   return (
@@ -507,7 +617,16 @@ function DashboardRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <RouteMetadata />
+      <Suspense
+        fallback={
+          <main className="app-loading-screen" role="status" aria-live="polite">
+            <span className="app-loading-spinner" aria-hidden="true" />
+            <span>Loading RentDocs…</span>
+          </main>
+        }
+      >
+        <Routes>
         <Route
           path="/"
           element={
@@ -555,7 +674,8 @@ function App() {
             </ProtectedRoute>
           }
         />
-      </Routes>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
