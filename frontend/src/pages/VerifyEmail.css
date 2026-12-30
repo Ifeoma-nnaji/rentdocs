@@ -181,3 +181,65 @@
     font-size: 22px;
   }
 }
+
+/* RentDocs full-screen mobile email verification layout */
+@media (max-width: 700px) {
+  .verify-email-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 0;
+    background: #ffffff;
+    box-sizing: border-box;
+  }
+
+  .verify-email-card {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding:
+      max(28px, calc(env(safe-area-inset-top) + 18px))
+      24px
+      max(28px, calc(env(safe-area-inset-bottom) + 20px));
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+
+  .verify-email-brand {
+    margin-bottom: 38px;
+  }
+
+  .verify-email-content h2 {
+    font-size: clamp(24px, 7vw, 29px);
+  }
+
+  .verify-email-content > p {
+    font-size: 14px;
+  }
+
+  .verify-email-form label {
+    font-size: 13px;
+  }
+
+  .verify-email-form input {
+    min-height: 54px;
+    padding: 14px 15px;
+    font-size: 15px;
+  }
+
+  .verify-email-button {
+    min-height: 54px;
+    font-size: 14px;
+  }
+
+  body:has(.verify-email-page) .mobile-menu-button,
+  body:has(.verify-email-page) .mobile-drawer,
+  body:has(.verify-email-page) .mobile-drawer-overlay {
+    display: none !important;
+  }
+}
