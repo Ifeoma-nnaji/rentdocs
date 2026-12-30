@@ -1535,20 +1535,20 @@ a {
   }
 }
 
-/* The signed-in navigation belongs only to the authenticated app layout. */
-@media (max-width: 700px) {
-  body:has(.welcome-page) .mobile-menu-button,
-  body:has(.welcome-page) .mobile-drawer,
-  body:has(.welcome-page) .mobile-drawer-overlay,
-  body:has(.login-page) .mobile-menu-button,
-  body:has(.login-page) .mobile-drawer,
-  body:has(.login-page) .mobile-drawer-overlay,
-  body:has(.register-page) .mobile-menu-button,
-  body:has(.register-page) .mobile-drawer,
-  body:has(.register-page) .mobile-drawer-overlay,
-  body:has(.verify-email-page) .mobile-menu-button,
-  body:has(.verify-email-page) .mobile-drawer,
-  body:has(.verify-email-page) .mobile-drawer-overlay {
-    display: none !important;
-  }
+/* Public screens must never display signed-in navigation controls.
+   This explicit body class also works in Android WebViews without :has(). */
+body.rentdocs-public-screen .mobile-menu-button,
+body.rentdocs-public-screen .mobile-menu-toggle,
+body.rentdocs-public-screen .menu-toggle,
+body.rentdocs-public-screen .hamburger-menu,
+body.rentdocs-public-screen .mobile-drawer,
+body.rentdocs-public-screen .mobile-drawer-overlay,
+body.rentdocs-public-screen .mobile-sidebar-backdrop,
+body.rentdocs-public-screen .mobile-bottom-nav,
+body.rentdocs-public-screen .desktop-sidebar,
+body.rentdocs-public-screen button[aria-label="Open navigation menu"],
+body.rentdocs-public-screen button[aria-label="Close navigation menu"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
