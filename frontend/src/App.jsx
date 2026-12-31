@@ -394,7 +394,10 @@ function Layout({ children }) {
   menuOpenRef.current = isMenuOpen;
 
   const isNativeApp = Capacitor.isNativePlatform();
-  const hasBannerSpace = AD_ROUTES.includes(pathname);
+  const hasBannerSpace =
+    isNativeApp &&
+    Capacitor.getPlatform() === "android" &&
+    AD_ROUTES.includes(pathname);
   const isDetailPage =
     /^\/(properties|tenants)\/[^/]+$/.test(pathname);
 
