@@ -1552,3 +1552,29 @@ body.rentdocs-public-screen button[aria-label="Close navigation menu"] {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* iPhone/mobile-web layout correction.
+   Web browsers do not display the native AdMob banner, so the bottom
+   navigation must sit at the actual bottom of the browser viewport.
+   Keep the web header in normal flow so it cannot overlay dashboard content. */
+@media (max-width: 700px) {
+  .app-shell:not(.native-mobile) .topbar {
+    position: relative !important;
+    top: auto !important;
+    z-index: 10 !important;
+  }
+
+  .app-shell:not(.native-mobile) .mobile-bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    transform: none !important;
+    z-index: 100 !important;
+  }
+
+  /* Defensive override: a web browser never reserves space for native ads. */
+  .app-shell:not(.native-mobile) .mobile-bottom-nav.has-ad-space {
+    bottom: 0 !important;
+  }
+}
